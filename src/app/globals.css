@@ -1,26 +1,925 @@
 @import "tailwindcss";
 
+/* ───────────────────────── Tokens ───────────────────────── */
+@theme {
+  --color-graphite: var(--p-dark);
+  --color-graphite-2: var(--p-dark-2);
+  --color-graphite-3: var(--p-dark-3);
+  --color-ivory: var(--p-light);
+  --color-ivory-2: var(--p-paper-2);
+  --color-ivory-3: var(--p-paper-3);
+  --color-copper: var(--p-accent);
+  --color-copper-deep: var(--p-paper-accent); /* acento legible sobre fondo claro */
+  --color-ash: var(--p-muted); /* texto secundario sobre oscuro */
+  --color-stone: var(--p-paper-muted); /* texto secundario sobre claro */
+
+  /* Una sola familia en todo el sitio; los tres roles apuntan a la misma. */
+  --font-sans: var(--font-rajdhani), "Arial Narrow", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
+
+  /* Rajdhani tiene la x baja: la escala de texto sube un paso para compensar. */
+  --text-sm: 1rem;
+  --text-base: 1.125rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.4rem;
+  --text-2xl: 1.7rem;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-mask: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ───────────────────────── Paleta ─────────────────────────
+   Lima sobre negro con acento violeta. El "campo" es el color
+   saturado que ocupa la sección de proyectos. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --p-dark: #000000;
+  --p-dark-2: #131418;
+  --p-dark-3: #202020;
+  --p-light: #f5f0eb;
+  --p-paper-2: #e9e3dc;
+  --p-paper-3: #d9d2ca;
+  --p-muted: #747785;
+  --p-accent: #9df133;
+  --p-alert: #f75049;
+  --p-paper-muted: #55576a;
+  --p-paper-accent: #620ecc;
+  --p-field: #9df133;
+  --p-field-2: #84c72f;
+  --p-field-ink: #070210;
+  --p-field-muted: #2c5a06;
+  --p-field-accent: #620ecc;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Sección sobre el color de campo: reasigna los tokens de "claro". */
+.on-field {
+  --color-ivory: var(--p-field);
+  --color-ivory-2: var(--p-field-2);
+  --color-ivory-3: var(--p-field-2);
+  --color-graphite: var(--p-field-ink);
+  --color-stone: var(--p-field-muted);
+  --color-copper-deep: var(--p-field-accent);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --gutter: clamp(1rem, 3vw, 2.5rem);
+  --header-h: 4.25rem;
+  color-scheme: dark light;
+}
+
+html {
+  background: var(--color-graphite);
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-graphite);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-copper);
+  color: var(--color-graphite);
+}
+
+/* Foco visible y consistente en todo el sitio */
+:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+[id] {
+  scroll-margin-top: calc(var(--header-h) + 1rem);
+}
+
+/* ───────────────────────── Utilidades ───────────────────────── */
+@utility shell {
+  width: 100%;
+  padding-inline: var(--gutter);
+  margin-inline: auto;
+  max-width: 100rem;
+}
+
+@utility grid-editorial {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(0.75rem, 1.6vw, 1.5rem);
+}
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+/* Máscara por línea: el contenedor recorta y la línea interna se traslada */
+@utility line-mask {
+  display: block;
+  overflow: hidden;
+  /* margen para tildes de mayúsculas y descendentes sin cortar el trazo */
+  padding-block: 0.16em 0.06em;
+  margin-block: -0.16em -0.06em;
+}
+
+@utility line-inner {
+  display: block;
+  will-change: transform;
+}
+
+/* Textura de grano sutil y estática */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Enlace con subrayado animado (CSS) */
+.link-rule {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.45s var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .link-rule:hover {
+    background-size: 0% 1px;
+    background-position: 100% 100%;
+  }
+}
+
+/* Botones de acción */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  transition:
+    background-color 0.3s var(--ease-out-expo),
+    color 0.3s var(--ease-out-expo),
+    border-color 0.3s var(--ease-out-expo);
+}
+.btn .btn-arrow {
+  transition: transform 0.4s var(--ease-out-expo);
+}
+.btn-primary {
+  background: var(--color-copper);
+  border-color: var(--color-copper);
+  color: var(--color-graphite);
+}
+@media (hover: hover) {
+  .btn:hover .btn-arrow {
+    transform: translateX(4px);
+  }
+  .btn-primary:hover {
+    background: var(--color-ivory);
+    border-color: var(--color-ivory);
+  }
+  .btn-ghost:hover {
+    background: var(--color-ivory);
+    color: var(--color-graphite);
+    border-color: var(--color-ivory);
+  }
+}
+
+/* Filas de experiencia: <details> nativo */
+.xp-row summary {
+  list-style: none;
+  cursor: pointer;
+}
+.xp-row summary::-webkit-details-marker {
+  display: none;
+}
+.xp-row .xp-icon {
+  transition: transform 0.35s var(--ease-out-expo);
+}
+.xp-row[open] .xp-icon {
+  transform: rotate(45deg);
+}
+.xp-row::details-content {
+  block-size: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.45s var(--ease-out-expo),
+    content-visibility 0.45s allow-discrete;
+}
+.xp-row[open]::details-content {
+  block-size: auto;
+}
+@supports (interpolate-size: allow-keywords) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+}
+
+/* ───────── Movimiento reducido: sin transiciones decorativas ───────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ───────────────────────── Hero (portada) ─────────────────────────
+   Una sola escena negra sobre una retícula asimétrica.
+   --g2, --g3, --g4 son las guías interiores (en % del ancho útil). */
+.hero {
+  --g2: 21%;
+  --g3: 44%;
+  --g4: 78%;
+  --hero-pb: clamp(1.5rem, 4.5vh, 3rem);
+  /* Escritorio: el nombre arranca en --hero-top y el texto va justo debajo */
+  --hero-top: calc(var(--header-h) + clamp(1.25rem, 5svh, 3rem));
+  --hero-name: clamp(4.5rem, min(9.6vw, 18.5svh), 12rem);
+}
+.hero-guides span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--p-light) 11%, transparent);
+}
+/* marcas rojas sobre las guías */
+.hero-guides i {
+  position: absolute;
+  width: 3px;
+  height: 7px;
+  margin-left: -1px;
+  background: var(--p-accent);
+}
+.hero-micro {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--p-muted);
+}
+.hero-name {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: clamp(4.5rem, 23vw, 8rem);
+  line-height: 0.8;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.hero-name .line-mask {
+  padding-block: 0.05em;
+}
+/* El escalón: la primera línea arranca sobre una guía interior */
+.hero-name-1 {
+  padding-left: var(--g2);
+}
+/* Etiqueta verde con esquina en chaflán */
+.hero-tag {
+  display: inline-block;
+  padding: 0.45rem 1.1rem 0.4rem 0.75rem;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--p-dark);
+  background: var(--p-accent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+}
+.hero-text {
+  font-size: clamp(1.25rem, 1.6vw, 1.6rem);
+  line-height: 1.4;
+  word-spacing: 0.08em;
+}
+.hero-text p + p {
+  margin-top: 0.5em;
+}
+/* Inglés guardado: se oculta el HTML en español hasta cambiar el texto (ver layout.tsx) */
+html[data-lang-pending] body {
+  visibility: hidden;
+}
+
+/* Saludo y disponibilidad */
+.btn-hello {
+  color: var(--p-accent);
+}
+.btn-hello:hover,
+.btn-hello:focus-visible {
+  background: var(--p-accent);
+  border-color: var(--p-accent);
+  color: var(--p-dark);
+}
+.available-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--p-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .available-dot {
+    animation: available-pulse 2.4s ease-out infinite;
+  }
+}
+@keyframes available-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--p-accent) 55%, transparent);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 0.6rem transparent;
+  }
+}
+.hero-code {
+  color: var(--p-accent);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.hero-accent {
+  color: var(--p-light);
+  font-style: italic;
+}
+.hero-cta-arrow {
+  transition: transform 0.35s var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .hero-cta:hover {
+    color: var(--p-accent);
+  }
+  .hero-cta:hover .hero-cta-arrow {
+    transform: translate(3px, -3px);
+  }
+  .hero-links a:hover {
+    color: var(--p-light);
+  }
+}
+
+/* ── Móvil: flujo vertical. Nombre → figura → presentación → origen. ── */
+.hero-stage {
+  padding-top: calc(var(--header-h) + 1.5rem);
+}
+.hero-place,
+.hero-coords,
+.hero-links,
+.hero-from,
+.hero-scroll,
+.hero-since,
+.hero-phrase-a,
+.hero-phrase-b {
+  display: none;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.hero-id {
+  position: relative;
+  z-index: 2;
+}
+.hero-figure {
+  height: 78vw;
+  max-height: 26rem;
+  margin: 0.75rem calc(var(--gutter) * -1) 0;
+}
+.hero-origin {
+  padding-block: 2.5rem 5rem;
+}
+
+@media (min-width: 768px) {
+  .hero-name {
+    font-size: var(--hero-name);
+  }
+  .hero-stage {
+    height: 100svh;
+    min-height: 36rem;
+    padding-top: 0;
+  }
+  .hero-place,
+  .hero-coords,
+  .hero-links,
+  .hero-from,
+  .hero-scroll,
+  .hero-since,
+  .hero-phrase-a,
+  .hero-phrase-b {
+    display: block;
+  }
+
+  .hero-phrase-a,
+  .hero-phrase-b {
+    display: none;
+  }
+  .hero-tag {
+    font-size: 0.6875rem;
+    letter-spacing: 0.1em;
+    padding: 0.35rem 0.9rem 0.3rem 0.55rem;
+  }
+  /* Fila del encabezado: lugar y hora sobre la tercera guía, coordenadas sobre la cuarta */
+  .hero-place,
+  .hero-coords {
+    position: absolute;
+    top: 0;
+    height: var(--header-h);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.45;
+  }
+  .hero-place {
+    left: calc(var(--g3) + 26%);
+  }
+  /* A la izquierda de los botones fijos (idioma y menú) */
+  .hero-coords {
+    right: 11.75rem;
+  }
+  @media (max-width: 1279.98px) {
+    .hero-place {
+      left: calc(var(--g3) + 16%);
+    }
+    .hero-coords {
+      display: none;
+    }
+  }
+  /* Contacto, con filete verde, al pie */
+  .hero-links {
+    position: absolute;
+    left: 0;
+    bottom: var(--hero-pb);
+    width: calc(var(--g2) - 2.5rem);
+    padding-left: 1.1rem;
+    border-left: 2px solid var(--p-accent);
+    z-index: 3;
+  }
+  .hero-links a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    transition: color 0.25s;
+  }
+  /* "Origen" + sigla grande, arriba a la derecha */
+  .hero-from {
+    position: absolute;
+    right: 0;
+    left: calc(var(--g4) + 0.9rem);
+    top: calc(var(--header-h) + 1.75rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .hero-from-big {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: clamp(3rem, 5.6vw, 6.5rem);
+    line-height: 0.8;
+    color: var(--p-light);
+  }
+  .hero-scroll {
+    position: absolute;
+    right: -0.35rem;
+    bottom: calc(var(--hero-pb) + 2rem);
+    writing-mode: vertical-rl;
+  }
+
+  /* Nombre arriba a la izquierda */
+  .hero-id {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--hero-top);
+  }
+  /* Etiqueta: en el hueco del escalón */
+  .hero-meta {
+    position: absolute;
+    left: 0;
+    top: 0.2rem;
+    bottom: 50%;
+    width: calc(var(--g2) - 0.75rem);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 0.25rem;
+    margin: 0;
+  }
+  /* Pie: la frase partida y el año, cada uno sobre su guía */
+  .hero-phrase-a,
+  .hero-phrase-b {
+    position: absolute;
+    margin: 0;
+    bottom: var(--hero-pb);
+    white-space: nowrap;
+    z-index: 2;
+  }
+  .hero-phrase-a {
+    left: calc(var(--g2) + 0.9rem);
+  }
+  .hero-phrase-b {
+    left: calc(var(--g3) + 0.9rem);
+  }
+  .hero-since {
+    position: absolute;
+    left: calc(var(--g4) + 0.9rem);
+    bottom: var(--hero-pb);
+    z-index: 2;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: clamp(1.6rem, 2.3vw, 2.4rem);
+    line-height: 1;
+    letter-spacing: 0.06em;
+  }
+
+  /* Figura: del centro hacia la derecha, hasta el borde inferior */
+  .hero-figure {
+    position: absolute;
+    left: calc(var(--g3) - 1%);
+    right: 0;
+    top: calc(var(--header-h) + 2.5rem);
+    bottom: 0;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    z-index: 1;
+  }
+
+  /* Presentación: arranca con sangría sobre la segunda guía y vuelve al margen */
+  .hero-intro,
+  .hero[data-enhanced] .hero-origin .hero-text {
+    position: absolute;
+    left: 0;
+    top: calc(var(--hero-top) + var(--hero-name) * 1.55 + clamp(1.25rem, 5svh, 3.5rem));
+    width: calc(var(--g3) - 2.25rem);
+    margin: 0;
+    z-index: 2;
+  }
+  .hero-intro > p,
+  .hero-origin .hero-text > p:first-child {
+    text-indent: calc(var(--g2) / 0.44); /* la sangría cae sobre la segunda guía */
+  }
+  .hero-origin .hero-text {
+    max-width: 34rem;
+  }
+  /* Segundo momento: se superpone a la escena mientras el hero está fijado */
+  .hero[data-enhanced] .hero-origin {
+    position: absolute;
+    inset: 0;
+    padding-block: 0;
+    z-index: 3;
+    pointer-events: none;
+  }
+  .hero[data-enhanced] .hero-origin .hero-grid {
+    height: 100%;
+  }
+  .hero[data-enhanced] .hero-origin .hero-text {
+    max-width: none;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  /* la etiqueta sube para no tocar el nombre, que le deja lugar */
+  .hero {
+    --hero-top: calc(var(--header-h) + 2.75rem);
+  }
+  .hero-meta {
+    top: -2.1rem;
+  }
+}
+/* Tablet baja: el texto necesita el pie */
+@media (min-width: 768px) and (max-width: 1023.98px) and (max-height: 759.98px) {
+  .hero-links {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
+  .hero-phrase-a,
+  .hero-phrase-b {
+    display: block;
+  }
+  .hero-tag {
+    font-size: 0.8125rem;
+    letter-spacing: 0.22em;
+    padding: 0.45rem 1.1rem 0.4rem 0.75rem;
+  }
+}
+
+/* ───────────────────────── Curiosidad (fijada) ─────────────────────────
+   Los tres temas ocupan el mismo lugar y se reemplazan con el scroll. */
+.curiosity[data-enhanced] .cur-pin {
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding-block: calc(var(--header-h) + 0.75rem) 1.5rem;
+}
+.curiosity[data-enhanced] .cur-slides {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+}
+.curiosity[data-enhanced] .cur-slide {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+/* La lámina (4:5) se ajusta al alto disponible */
+.curiosity[data-enhanced] .cur-plate {
+  width: min(100%, calc((100svh - var(--header-h) - 10.5rem) * 0.8));
+  justify-self: center;
+}
+
+/* ───────────────────────── Galería ───────────────────────── */
+.gallery-track > * {
+  max-width: 72rem;
+}
+.gallery-track {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 8vw, 5rem);
+}
+.gallery[data-enhanced] .gallery-pin {
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+.gallery[data-enhanced] .gallery-track {
+  flex-direction: row;
+  align-items: stretch;
+  gap: clamp(2rem, 4vw, 4.5rem);
+  width: max-content;
+  height: calc(100svh - var(--header-h) - 5.5rem);
+  margin-top: calc(var(--header-h) - 1rem);
+  padding-inline: var(--gutter);
+  padding-block: 0 1rem; /* el alto es para las tarjetas: en ventanas bajas la imagen no se aplasta */
+  will-change: transform;
+}
+.gallery[data-enhanced] .gallery-track > * {
+  max-width: none;
+}
+.gallery[data-enhanced] .gallery-intro {
+  width: clamp(20rem, 26vw, 26rem);
+  flex: none;
+  align-self: stretch;
+}
+.gallery[data-enhanced] .gallery-card {
+  width: clamp(30rem, 44vw, 50rem);
+  flex: none;
+}
+.gallery[data-enhanced] .gallery-card:nth-of-type(odd) {
+  height: 100%;
+  align-self: flex-start;
+}
+.gallery[data-enhanced] .gallery-card:nth-of-type(even) {
+  height: 82%;
+  align-self: flex-end;
+}
+.gallery[data-enhanced] .gallery-card .card-art {
+  aspect-ratio: auto;
+  flex: 1 1 auto;
+  min-height: 7rem;
+}
+.gallery[data-enhanced] .gallery-progress {
+  display: flex;
+}
+
+/* ───────────────────────── Barrido ───────────────────────── */
+.sweep {
+  background: var(--p-field);
+}
+.sweep[data-enhanced] {
+  background: var(--p-light);
+}
+
+/* ───────────── Retrato duotono (puntos claros sobre oscuro) ─────────────
+   La imagen es blanca sobre negro: multiply tiñe los puntos con el fondo
+   y la capa "lighten" sube el negro al oscuro de la paleta. */
+.portrait-duo {
+  background: var(--p-light);
+  isolation: isolate;
+}
+.portrait-duo img {
+  mix-blend-mode: multiply;
+}
+.portrait-duo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--p-dark);
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
+/* ───────────── Composiciones gráficas de proyectos ───────────── */
+.pa-dark {
+  --pa-bg: var(--p-dark-2);
+  --pa-line: color-mix(in srgb, var(--p-light) 16%, transparent);
+  --pa-ink: var(--p-light);
+  --pa-soft: color-mix(in srgb, var(--p-light) 48%, transparent);
+  --pa-accent: var(--p-accent);
+}
+.on-field .pa-light {
+  --pa-bg: var(--p-field-2);
+}
+.pa-light {
+  --pa-bg: var(--p-paper-2);
+  --pa-line: color-mix(in srgb, var(--p-dark) 14%, transparent);
+  --pa-ink: var(--p-dark);
+  --pa-soft: color-mix(in srgb, var(--p-dark) 50%, transparent);
+  --pa-accent: var(--p-paper-accent);
+}
+.pa [data-f="bg"] { fill: var(--pa-bg); }
+.pa [data-f="ink"] { fill: var(--pa-ink); }
+.pa [data-f="soft"] { fill: var(--pa-soft); }
+.pa [data-f="accent"] { fill: var(--pa-accent); }
+.pa [data-f="none"] { fill: none; }
+.pa [data-s="line"] { stroke: var(--pa-line); }
+.pa [data-s="ink"] { stroke: var(--pa-ink); }
+.pa [data-s="accent"] { stroke: var(--pa-accent); }
+
+/* ───────────── Duotono genérico (imagen en gris → color de la paleta) ───────────── */
+.duo {
+  background: var(--p-light);
+  isolation: isolate;
+}
+.duo-accent {
+  background: var(--p-accent);
+}
+.duo img {
+  mix-blend-mode: multiply;
+}
+.duo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--p-dark);
+  mix-blend-mode: lighten;
+  pointer-events: none;
+}
+
+/* ───────────── Láminas y animaciones pequeñas ───────────── */
+.plate-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: clamp(5rem, 28%, 8.5rem);
+  aspect-ratio: 1;
+  padding: 0.75rem;
+}
+/* Marcas de visor en las esquinas */
+.viewfinder::before,
+.viewfinder::after {
+  content: "";
+  position: absolute;
+  inset: 1rem;
+  pointer-events: none;
+  border: 1px solid currentColor;
+  opacity: 0.5;
+  clip-path: polygon(0 0, 14% 0, 14% 1px, 1px 1px, 1px 14%, 0 14%, 0 86%, 1px 86%, 1px calc(100% - 1px), 14% calc(100% - 1px), 14% 100%, 0 100%);
+}
+.viewfinder::after {
+  transform: scaleX(-1);
+}
+
+/* Solo corren mientras el contenedor <InView> está en pantalla */
+/* !important: tiene que ganarle al shorthand "animation" de cada pieza */
+.motif * {
+  animation-play-state: paused !important;
+}
+[data-inview="true"] .motif * {
+  animation-play-state: running !important;
+}
+
+.motif-electron {
+  offset-path: path("M10,60 a50,18 0 1,0 100,0 a50,18 0 1,0 -100,0");
+  animation: motif-orbit 4s linear infinite;
+}
+@keyframes motif-orbit {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+.motif-line {
+  stroke-dasharray: 100;
+  animation: motif-write 5.5s var(--ease-mask) infinite;
+}
+@keyframes motif-write {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  35%,
+  85% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+.motif-blades {
+  transform-origin: 60px 60px;
+  animation: motif-blades 5s var(--ease-mask) infinite alternate;
+}
+.motif-iris {
+  transform-origin: 60px 60px;
+  animation: motif-iris 5s var(--ease-mask) infinite alternate;
+}
+@keyframes motif-blades {
+  from {
+    transform: rotate(-22deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes motif-iris {
+  from {
+    transform: scale(0.35) rotate(-22deg);
+  }
+  to {
+    transform: scale(1.25) rotate(18deg);
+  }
+}
+
+.motif-light {
+  animation: motif-blink 3s steps(1, end) infinite;
+}
+@keyframes motif-blink {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  40% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.45;
+  }
+}
+
+/* ───────────── Logos de clientes: silueta clara; oscura al invertir la celda ───────────── */
+.client-logo {
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+  transition: filter 0.3s var(--ease-out-expo);
+}
+@media (hover: hover) {
+  .client-link:hover .client-logo {
+    filter: brightness(0);
+  }
+}
+.client-link:focus-visible .client-logo {
+  filter: brightness(0);
+}
+.client-link:focus-visible span {
+  color: var(--p-dark);
 }
