@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ElementType, type ReactNode } from "react";
-import { DUR, gsap, MQ, registerGsap, useIsoLayoutEffect } from "@/lib/motion";
+import { DUR, gsap, isNarrow, MQ, registerGsap, useIsoLayoutEffect } from "@/lib/motion";
 
 /**
  * Revelado breve al entrar en pantalla.
@@ -36,16 +36,20 @@ export function Reveal({
       if (el.getBoundingClientRect().top < window.innerHeight * 0.92) return;
       const lines = el.querySelectorAll<HTMLElement>(".line-inner");
       const targets = lines.length ? lines : [el];
-      const from = lines.length ? { yPercent: 130 } : { y: 24, autoAlpha: 0 };
+      // En teléfono el gesto es rápido: más recorrido, más tiempo y un disparo más adentro de la pantalla.
+      const narrow = isNarrow();
+      // y: 0 explícito: si queda un transform previo (doble montaje en desarrollo), GSAP lo leería
+      // como desplazamiento en px y la línea terminaría fuera de su máscara.
+      const from = lines.length ? { yPercent: 130, y: 0 } : { y: narrow ? 48 : 24, autoAlpha: 0 };
       const to = lines.length ? { yPercent: 0 } : { y: 0, autoAlpha: 1 };
       gsap.set(targets, from);
       gsap.to(targets, {
         ...to,
-        duration: DUR.reveal,
+        duration: narrow ? 0.9 : DUR.reveal,
         ease: "power3.out",
-        stagger,
+        stagger: narrow ? stagger * 2 : stagger,
         delay,
-        scrollTrigger: { trigger: el, start: "top 88%", once: true },
+        scrollTrigger: { trigger: el, start: narrow ? "top 82%" : "top 88%", once: true },
       });
     });
     return () => mm.revert();

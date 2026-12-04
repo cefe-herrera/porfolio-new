@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroFigure, type FigureState } from "./HeroFigure";
 import { useContent } from "@/lib/lang";
-import { DUR, gsap, MQ, registerGsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/motion";
+import { gsap, MQ, registerGsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/motion";
 
 /** El hero se fija solo si hay lugar para leer los dos momentos con calma. */
 const PIN_MQ = `${MQ.motion} and (min-width: 768px) and (min-height: 640px)`;
@@ -134,16 +134,41 @@ export function Hero() {
     });
 
     mm.add(FLOW_MQ, () => {
-      q("[data-intro], [data-origin-fade]").forEach((item) => {
-        if (item.getBoundingClientRect().top < window.innerHeight * 0.92) return;
-        gsap.from(item, {
-          y: 24,
-          autoAlpha: 0,
-          duration: DUR.reveal,
-          ease: "power3.out",
-          scrollTrigger: { trigger: item, start: "top 90%", once: true },
-        });
+      // Entrada: la presentación sube detrás del nombre.
+      gsap.from(q("[data-intro]"), { y: 36, autoAlpha: 0, duration: 0.9, ease: "power3.out", delay: 0.55 });
+
+      // La luz sobre los cerros cambia de lado mientras la figura cruza la pantalla.
+      gsap.to(figure.current, {
+        light: 1,
+        ease: "none",
+        scrollTrigger: { trigger: q(".hero-figure")[0], start: "top 30%", end: "bottom top", scrub: 0.4 },
       });
+      // El nombre se va más lento que la página y se apaga.
+      gsap.to(q("[data-name]"), {
+        yPercent: 35,
+        opacity: 0.2,
+        ease: "none",
+        scrollTrigger: { trigger: el, start: "top top", end: () => `+=${window.innerHeight * 0.6}`, scrub: true },
+      });
+
+      // Segundo momento: cada párrafo se enciende y sube al cruzar la zona de lectura.
+      q("[data-origin-fade]").forEach((item) => {
+        if (item.getBoundingClientRect().top < window.innerHeight * 0.92) return;
+        gsap.fromTo(
+          item,
+          { y: 44, autoAlpha: 0 },
+          {
+            y: 0,
+            autoAlpha: 1,
+            ease: "power2.out",
+            scrollTrigger: { trigger: item, start: "top 96%", end: "top 66%", scrub: 0.5 },
+          }
+        );
+      });
+
+      return () => {
+        figure.current.light = 0;
+      };
     });
 
     // Recalcular cuando cargan las fuentes (cambian las métricas del nombre).

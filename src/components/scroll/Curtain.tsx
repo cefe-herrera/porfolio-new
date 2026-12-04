@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ElementType, type ReactNode } from "react";
-import { gsap, MQ, registerGsap, useIsoLayoutEffect } from "@/lib/motion";
+import { gsap, isNarrow, MQ, registerGsap, useIsoLayoutEffect } from "@/lib/motion";
 
 /**
  * Telón: los hijos `[data-curtain]` se descubren de abajo hacia arriba,
@@ -29,6 +29,24 @@ export function Curtain({
     mm.add(MQ.motion, () => {
       if (el.getBoundingClientRect().top < window.innerHeight * 0.9) return;
       const items = el.querySelectorAll<HTMLElement>("[data-curtain]");
+      const narrow = isNarrow();
+      if (narrow) {
+        // Teléfono: las celdas van apiladas, así que cada una abre su telón al entrar.
+        items.forEach((item) => {
+          gsap.fromTo(
+            item,
+            { clipPath: "inset(100% 0% 0% 0%)" },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              duration: 0.9,
+              ease: "power3.inOut",
+              clearProps: "clipPath",
+              scrollTrigger: { trigger: item, start: "top 85%", once: true },
+            }
+          );
+        });
+        return;
+      }
       gsap.fromTo(
         items,
         { clipPath: "inset(100% 0% 0% 0%)" },

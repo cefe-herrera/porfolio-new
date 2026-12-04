@@ -729,6 +729,37 @@ html[data-lang-pending] body {
 .gallery[data-enhanced] .gallery-progress {
   display: flex;
 }
+/* Teléfono: una tarjeta por pantalla, todas del mismo alto; asoma el borde de la siguiente */
+@media (max-width: 639.98px) {
+  .gallery[data-enhanced] .gallery-track {
+    gap: 1.5rem;
+    height: calc(100svh - var(--header-h) - 3rem);
+  }
+  .gallery[data-enhanced] .gallery-intro,
+  .gallery[data-enhanced] .gallery-card {
+    width: 84vw;
+  }
+  .gallery[data-enhanced] .gallery-intro {
+    justify-content: center;
+  }
+  .gallery[data-enhanced] .gallery-card:nth-of-type(n) {
+    height: 100%;
+    align-self: stretch;
+  }
+  .gallery[data-enhanced] .card-summary {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
+}
+/* Teléfono bajo: el detalle secundario queda para la página del caso */
+@media (max-width: 639.98px) and (max-height: 739.98px) {
+  .gallery[data-enhanced] .card-scope,
+  .gallery[data-enhanced] .card-stack {
+    display: none;
+  }
+}
 
 /* ───────────────────────── Barrido ───────────────────────── */
 .sweep {

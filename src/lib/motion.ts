@@ -27,6 +27,11 @@ export const MQ = {
 export const DUR = { reveal: 0.55, stagger: 0.055, route: 0.42 };
 export const EASE = { mask: "power3.out", inOut: "power3.inOut" };
 
+/** Pantalla angosta (teléfono): los revelados viajan más y duran más para que se lleguen a ver. */
+export function isNarrow() {
+  return typeof window !== "undefined" && window.innerWidth < 768;
+}
+
 export function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia(MQ.reduce).matches;
 }

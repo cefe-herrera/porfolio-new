@@ -30,13 +30,14 @@ export function Drift({
       const lines = el.querySelectorAll<HTMLElement>(".line-mask");
       gsap.fromTo(
         lines,
-        { x: (i) => (i % 2 ? 1 : -1) * window.innerWidth * 0.09, opacity: 0.35 },
+        // En pantallas angostas el 9% del ancho no se percibe: se asegura un recorrido mínimo.
+        { x: (i) => (i % 2 ? 1 : -1) * Math.max(window.innerWidth * 0.09, 120), opacity: 0.15 },
         {
           x: 0,
           opacity: 1,
           ease: "none",
           stagger: 0.08,
-          scrollTrigger: { trigger: el, start: "top 96%", end: "top 48%", scrub: 0.4, invalidateOnRefresh: true },
+          scrollTrigger: { trigger: el, start: "top 96%", end: "top 42%", scrub: 0.4, invalidateOnRefresh: true },
         }
       );
     });

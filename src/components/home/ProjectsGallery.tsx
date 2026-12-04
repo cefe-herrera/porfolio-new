@@ -6,14 +6,17 @@ import { ProjectArt } from "@/components/ProjectArt";
 import { TransitionLink } from "@/components/motion/RouteTransition";
 import { pad } from "@/lib/format";
 import { useContent } from "@/lib/lang";
-import { DUR, gsap, MQ, registerGsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/motion";
+import { gsap, MQ, registerGsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/motion";
 
 /**
  * Galería de proyectos.
- * - Escritorio con movimiento: se fija y el scroll vertical la desplaza en horizontal.
- *   El recorrido termina exactamente al exponer la última tarjeta.
- * - Móvil o movimiento reducido: lista vertical con la misma jerarquía.
+ * - Con movimiento (escritorio y teléfono en vertical): se fija y el scroll vertical la
+ *   desplaza en horizontal. El recorrido termina exactamente al exponer la última tarjeta.
+ * - Teléfono apaisado o movimiento reducido: lista vertical con la misma jerarquía.
  */
+/** Recorrido horizontal: escritorio, y teléfono o tablet en vertical con alto suficiente. */
+const HORIZONTAL_MQ = `${MQ.desktop}, (max-width: 1023.98px) and (min-height: 500px) and (orientation: portrait)`;
+
 export function ProjectsGallery() {
   const { ui, story, projects } = useContent();
   const t = ui.projects;
@@ -31,7 +34,11 @@ export function ProjectsGallery() {
     if (!el || !trackEl || !pin.current) return;
     const mm = gsap.matchMedia();
 
-    mm.add(`${MQ.motion} and ${MQ.desktop}`, () => {
+    mm.add({ motion: MQ.motion, horizontal: HORIZONTAL_MQ }, (ctx) => {
+      const { motion, horizontal } = ctx.conditions as { motion: boolean; horizontal: boolean };
+      if (!motion) return;
+      if (!horizontal) return stacked(trackEl);
+
       el.dataset.enhanced = "true";
       const distance = () => Math.max(0, trackEl.scrollWidth - window.innerWidth);
       const cards = gsap.utils.toArray<HTMLElement>(".gallery-card", trackEl);
@@ -63,19 +70,42 @@ export function ProjectsGallery() {
       };
     });
 
-    // Móvil: revelados breves por tarjeta
-    mm.add(`${MQ.motion} and (max-width: 1023.98px), ${MQ.motion} and (max-height: 599.98px)`, () => {
+    // Sin alto para fijar (teléfono apaisado): lista vertical con revelados por tarjeta
+    function stacked(trackEl: HTMLElement) {
       gsap.utils.toArray<HTMLElement>(".gallery-card", trackEl).forEach((card) => {
         if (card.getBoundingClientRect().top < window.innerHeight) return;
-        gsap.from(card, {
-          y: 32,
-          autoAlpha: 0,
-          duration: DUR.reveal,
-          ease: "power3.out",
-          scrollTrigger: { trigger: card, start: "top 90%", once: true },
+        const art = card.querySelector<HTMLElement>(".card-art");
+        const rest = Array.from(card.children).filter((c) => c !== art);
+        // La imagen abre como telón y el texto sube detrás, en cadena.
+        const tl = gsap.timeline({
+          defaults: { ease: "power3.out" },
+          scrollTrigger: { trigger: card, start: "top 80%", once: true },
         });
+        tl.from(rest, { y: 40, autoAlpha: 0, duration: 0.8, stagger: 0.09 }, 0.15);
+        if (art) {
+          tl.fromTo(
+            art,
+            { clipPath: "inset(100% 0% 0% 0%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: "power3.inOut", clearProps: "clipPath" },
+            0
+          );
+          // Y sigue el scroll: el arte se desliza apenas dentro de su marco.
+          const inner = art.firstElementChild;
+          if (inner) {
+            gsap.fromTo(
+              inner,
+              { scale: 1.12, yPercent: -4 },
+              {
+                scale: 1.12,
+                yPercent: 4,
+                ease: "none",
+                scrollTrigger: { trigger: art, start: "top bottom", end: "bottom top", scrub: true },
+              }
+            );
+          }
+        }
       });
-    });
+    };
 
     return () => mm.revert();
   }, []);
@@ -143,7 +173,7 @@ export function ProjectsGallery() {
                       {p.title}
                     </TransitionLink>
                   </h3>
-                  <p className="mt-2 max-w-[52ch] text-[1.1rem] leading-relaxed text-stone">{p.summary}</p>
+                  <p className="card-summary mt-2 max-w-[52ch] text-[1.1rem] leading-relaxed text-stone">{p.summary}</p>
                 </div>
                 <span
                   aria-hidden="true"
@@ -154,12 +184,12 @@ export function ProjectsGallery() {
                 </span>
               </div>
               {p.scope.length > 0 && (
-                <p className="label-mono mt-4 text-[0.8125rem]">
+                <p className="card-scope label-mono mt-4 text-[0.8125rem]">
                   <span className="text-stone">{t.did}: </span>
                   {p.scope.join(" · ")}
                 </p>
               )}
-              <ul className="mt-3 flex flex-wrap gap-2" aria-label={t.technologies}>
+              <ul className="card-stack mt-3 flex flex-wrap gap-2" aria-label={t.technologies}>
                 {p.stack.map((s) => (
                   <li key={s} className="label-mono border border-graphite/25 px-2 py-1 text-[0.8125rem] text-stone">
                     {s}

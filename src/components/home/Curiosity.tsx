@@ -164,6 +164,22 @@ export function Curiosity() {
         delete el.dataset.enhanced;
       };
     });
+
+    // Teléfono y tablet: las láminas van apiladas; cada una abre su telón al entrar.
+    mm.add(`${MQ.motion} and (max-width: 1023.98px), ${MQ.motion} and (max-height: 599.98px)`, () => {
+      const q = gsap.utils.selector(el);
+      q("[data-plate]").forEach((plate) => {
+        if (plate.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+        const frame = plate.querySelector("figure > div");
+        const caption = plate.querySelector("figcaption");
+        const tl = gsap.timeline({ scrollTrigger: { trigger: plate, start: "top 78%", once: true } });
+        tl.fromTo(
+          frame,
+          { clipPath: "inset(100% 0% 0% 0%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: "power3.inOut", clearProps: "clipPath" }
+        ).from(caption, { autoAlpha: 0, y: 12, duration: 0.5, ease: "power2.out" }, "-=0.35");
+      });
+    });
     return () => mm.revert();
   }, []);
 
