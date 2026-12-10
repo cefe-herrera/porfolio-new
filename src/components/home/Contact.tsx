@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { useRef } from "react";
 import { Lines } from "@/components/Lines";
 import { Drift } from "@/components/scroll/Drift";
+import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { useContent } from "@/lib/lang";
 
 /**
@@ -11,9 +13,18 @@ import { useContent } from "@/lib/lang";
  */
 export function Contact() {
   const { ui, contact, site, story } = useContent();
+  const root = useRef<HTMLElement>(null);
+  useFloodCut(root);
   return (
-    <section id="contacto" aria-labelledby="contacto-titulo" className="grain relative isolate overflow-hidden bg-graphite">
-      <div className="absolute inset-0 -z-10">
+    <section
+      ref={root}
+      id="contacto"
+      aria-labelledby="contacto-titulo"
+      className="grain flood overflow-hidden bg-graphite"
+    >
+      <FloodLayer />
+      {/* Foto de fondo: misma capa que el corte pero después en el DOM, así queda encima de él */}
+      <div data-flood-part className="absolute inset-0 -z-[1]">
         <Image
           src="/images/salta-ciudad.webp"
           alt=""
@@ -25,7 +36,7 @@ export function Contact() {
       </div>
 
       <div className="shell grid-editorial gap-y-12 pb-20 pt-28 md:pt-40">
-        <div className="col-span-12 lg:col-span-7">
+        <div data-flood-part className="col-span-12 lg:col-span-7">
           <p className="label-mono mb-4 text-ash">05 — {ui.contact.eyebrow}</p>
           <Drift as="h2" className="display text-[clamp(3rem,8vw,8rem)]" id="contacto-titulo">
             <Lines lines={story.closing.title} accentLast />
@@ -34,7 +45,7 @@ export function Contact() {
         </div>
 
         {contact.length > 0 && (
-          <ul className="col-span-12 self-end border-t border-ivory/20 lg:col-span-5">
+          <ul data-flood-part className="col-span-12 self-end border-t border-ivory/20 lg:col-span-5">
             {contact.map((c) => {
               const external = c.href.startsWith("http");
               return (

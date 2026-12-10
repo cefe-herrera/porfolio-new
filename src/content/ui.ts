@@ -24,7 +24,7 @@ const es = {
     label: "Presentación",
     cta: "Ver proyectos",
     coordinates: ["24°47′S", "65°25′O"],
-    figure: "Perfil de los cerros de Salta dibujado con columnas de luz",
+    figure: "El mundo dibujado en píxeles, con Salta marcada en verde",
   },
   curiosity: { photography: "Fotografía", photoBy: "Foto" },
   projects: {
@@ -100,7 +100,7 @@ const en: UI = {
     label: "Introduction",
     cta: "View projects",
     coordinates: ["24°47′S", "65°25′W"],
-    figure: "Outline of the hills of Salta drawn with columns of light",
+    figure: "The world drawn in pixels, with Salta marked in green",
   },
   curiosity: { photography: "Photography", photoBy: "Photo" },
   projects: {

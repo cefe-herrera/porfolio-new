@@ -1,7 +1,5 @@
 import type { ComponentType } from "react";
-import { Clients } from "./Clients";
 import { Contact } from "./Contact";
-import { ContourSweep } from "./ContourSweep";
 import { Curiosity } from "./Curiosity";
 import { Experience } from "./Experience";
 import { Hero } from "./Hero";
@@ -26,10 +24,8 @@ export type HomeSection = {
 export const homeSections: HomeSection[] = [
   { key: "presentacion", label: "La persona", scroll: "Fijado con cambio de estado", Component: Hero },
   { key: "curiosidad", label: "Lo que me da curiosidad", scroll: "Fijado: cada tema reemplaza al anterior", Component: Curiosity },
-  { key: "entrada-proyectos", label: "Entrada a los proyectos", scroll: "Barrido por capas", Component: ContourSweep },
   { key: "proyectos", label: "Lo que construyo", scroll: "Fijado con desplazamiento horizontal", Component: ProjectsGallery },
   { key: "stack", label: "Con qué construyo", scroll: "Columna pegajosa + lista que se enciende", Component: Stack },
-  { key: "clientes", label: "Con quién trabajé", scroll: "Telón en cadena, una sola vez", Component: Clients },
   { key: "experiencia", label: "Dónde trabajé", scroll: "Riel de progreso", Component: Experience },
   { key: "contacto", label: "Cierre", scroll: "Deriva del título", Component: Contact },
 ];

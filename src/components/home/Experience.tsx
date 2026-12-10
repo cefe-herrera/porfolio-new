@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { useRef } from "react";
 import { Lines } from "@/components/Lines";
 import { Reveal } from "@/components/motion/Reveal";
+import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { ProgressRail } from "@/components/scroll/ProgressRail";
 import { useContent } from "@/lib/lang";
 
@@ -13,10 +15,13 @@ import { useContent } from "@/lib/lang";
 export function Experience() {
   const { ui, experience } = useContent();
   const t = ui.experience;
+  const root = useRef<HTMLElement>(null);
+  useFloodCut(root);
   return (
-    <section id="experiencia" aria-labelledby="experiencia-titulo" className="bg-ivory text-graphite">
+    <section ref={root} id="experiencia" aria-labelledby="experiencia-titulo" className="flood bg-ivory text-graphite">
+      <FloodLayer />
       {/* Banda fotográfica: estratos de la Quebrada de las Conchas */}
-      <figure className="relative">
+      <figure data-flood-part className="relative">
         <div className="relative aspect-[16/7] w-full overflow-hidden sm:aspect-[16/5]">
           <Image
             src="/images/quebrada-estratos.webp"
@@ -33,7 +38,7 @@ export function Experience() {
       </figure>
 
       <div className="shell grid-editorial gap-y-10 pb-28 pt-20 md:pt-28">
-        <div className="col-span-12 lg:col-span-4">
+        <div data-flood-part className="col-span-12 lg:col-span-4">
           <p className="label-mono mb-4 text-stone">04 — {t.eyebrow}</p>
           <Reveal as="h2" className="display text-[clamp(3rem,6vw,6rem)]" id="experiencia-titulo">
             <Lines lines={t.title} />
@@ -47,6 +52,7 @@ export function Experience() {
           {experience.map((x, i) => (
             <li
               key={x.company}
+              data-flood-part={i === 0 ? "" : undefined}
               id={`exp-${x.company.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
               className="border-b border-graphite/25 pl-5"
             >

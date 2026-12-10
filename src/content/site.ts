@@ -160,35 +160,26 @@ export type Client = {
   /** Rubro, en una palabra. */
   tag: string;
   logo: { src: string; width: number; height: number };
-  /** Destino opcional: un caso ("/proyectos/…") o una fila de experiencia ("#exp-…"). */
-  href?: string;
-  cta?: string;
 };
 
-/** Con quién trabajé. Sacá un ítem de la lista para ocultarlo. */
-export const clients: { title: string; note: string; items: Client[] } = {
+/** Con quién trabajé: franja de logos en la entrada de los proyectos. Sacá un ítem para ocultarlo. */
+export const clients: { title: string; items: Client[] } = {
   title: "Con quién trabajé",
-  note: "Algunas de las empresas con las que construí cosas",
   items: [
     {
       name: "Poncho Capital",
       tag: "Finanzas",
       logo: { src: "/images/clients/poncho-logo.png", width: 943, height: 238 },
-      href: "/proyectos/poncho-capital",
-      cta: "Ver caso",
     },
     {
       name: "LupaProp",
       tag: "Propiedades",
       logo: { src: "/images/clients/lupa-logo.png", width: 1200, height: 406 },
-      // sin destino todavía: no tiene caso ni fila de experiencia
     },
     {
       name: "Streann Media",
       tag: "Streaming",
       logo: { src: "/images/clients/streann-logo.png", width: 964, height: 328 },
-      href: "#exp-streann-media",
-      cta: "Ver experiencia",
     },
   ],
 };

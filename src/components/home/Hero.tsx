@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroFigure, type FigureState } from "./HeroFigure";
+import { ScrambleText, scramble } from "@/components/motion/Scramble";
 import { useContent } from "@/lib/lang";
 import { gsap, MQ, registerGsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/motion";
 
@@ -68,12 +69,12 @@ function SaltaTime() {
  * Portada: una sola escena negra sobre una retícula asimétrica, poblada de datos chicos.
  * - Nombre arriba a la izquierda, en dos líneas escalonadas: es lo primero que se lee.
  * - Debajo, la presentación con sangría. Al pie, contacto, una frase partida y el año.
- * - A la derecha, una figura abstracta: los cerros de Salta hechos de columnas de luz.
+ * - A la derecha, el mundo en píxeles, con Salta marcada en verde.
  *
  * Al cargar, la presentación ya está visible; el nombre entra con una máscara corta y la
  * figura se construye de abajo hacia arriba. En el primer scroll (escritorio) la figura y
  * el nombre quedan como ancla y la presentación da paso al texto sobre lo que hago, mientras
- * la luz sobre los cerros cambia de lado. Todo sigue el scroll y se revierte al volver.
+ * la luz sobre el globo cambia de lado. Todo sigue el scroll y se revierte al volver.
  * En móvil, sin JS o con movimiento reducido, se lee en flujo vertical.
  */
 export function Hero() {
@@ -89,6 +90,11 @@ export function Hero() {
     if (!el) return;
     const q = gsap.utils.selector(el);
     const mm = gsap.matchMedia();
+    // Al cruzar al segundo momento (y al volver), el nombre y la etiqueta se revuelven
+    const shuffle = () => {
+      scramble(q("[data-name]")[0]);
+      scramble(q(".hero-tag")[0], { stagger: 0.025, hold: 0.2, jitter: 0.2 });
+    };
 
     // Entrada del nombre: desplazamiento corto con máscara suave
     mm.add(MQ.motion, () => {
@@ -106,6 +112,7 @@ export function Hero() {
       el.dataset.enhanced = "true";
       const origin = q("[data-origin-fade]");
       gsap.set(origin, { autoAlpha: 0, y: 20 });
+      let inSecond = false;
 
       const tl = gsap.timeline({
         defaults: { ease: "none" },
@@ -118,6 +125,13 @@ export function Hero() {
           scrub: 0.5,
           anticipatePin: 1,
           invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const second = self.progress > 0.22; // donde entra el segundo texto
+            if (second !== inSecond) {
+              inSecond = second;
+              shuffle();
+            }
+          },
         },
       });
 
@@ -137,7 +151,7 @@ export function Hero() {
       // Entrada: la presentación sube detrás del nombre.
       gsap.from(q("[data-intro]"), { y: 36, autoAlpha: 0, duration: 0.9, ease: "power3.out", delay: 0.55 });
 
-      // La luz sobre los cerros cambia de lado mientras la figura cruza la pantalla.
+      // La luz sobre el globo cambia de lado mientras la figura cruza la pantalla.
       gsap.to(figure.current, {
         light: 1,
         ease: "none",
@@ -149,6 +163,14 @@ export function Hero() {
         opacity: 0.2,
         ease: "none",
         scrollTrigger: { trigger: el, start: "top top", end: () => `+=${window.innerHeight * 0.6}`, scrub: true },
+      });
+
+      // Al dejar atrás el nombre, se revuelve (y otra vez al volver)
+      ScrollTrigger.create({
+        trigger: el,
+        start: () => `top+=${window.innerHeight * 0.2} top`,
+        onEnter: shuffle,
+        onLeaveBack: shuffle,
       });
 
       // Segundo momento: cada párrafo se enciende y sube al cruzar la zona de lectura.
@@ -220,19 +242,28 @@ export function Hero() {
             {/* Nombre: dos líneas escalonadas. Etiqueta en el hueco del escalón. */}
             <div className="hero-id">
               <div className="hero-meta">
-                <p className="hero-tag">{site.role}</p>
+                <p className="hero-tag">
+                  <span className="sr-only">{site.role}</span>
+                  <span aria-hidden="true">
+                    <ScrambleText text={site.role} />
+                  </span>
+                </p>
               </div>
               <h1 data-name className="hero-name" aria-label={site.name}>
                 <span aria-hidden="true" className="line-mask hero-name-1">
-                  <span className="line-inner">{site.firstName}</span>
+                  <span className="line-inner">
+                    <ScrambleText text={site.firstName} />
+                  </span>
                 </span>
                 <span aria-hidden="true" className="line-mask">
-                  <span className="line-inner">{site.lastName}</span>
+                  <span className="line-inner">
+                    <ScrambleText text={site.lastName} />
+                  </span>
                 </span>
               </h1>
             </div>
 
-            {/* Figura abstracta: los cerros de Salta en columnas de luz */}
+            {/* Figura: el mundo en píxeles, con Salta marcada */}
             <div className="hero-figure pointer-events-none">
               <HeroFigure
                 state={figure}
@@ -244,9 +275,12 @@ export function Hero() {
 
             {/* Presentación: visible desde la primera carga */}
             <div data-intro className="hero-intro hero-text">
-              <p className="text-ivory/65">
-                <Tokens text={story.opening.body} code={story.opening.code} accent={story.opening.accent} />
-              </p>
+              <h2 className="sr-only">{story.origin.title}</h2>
+              {story.origin.body.map((p, i) => (
+                <p key={i} className={i === 0 ? "text-ivory" : "text-ivory/65"}>
+                  {p}
+                </p>
+              ))}
               <a href="#proyectos" className="hero-cta label-mono mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem]">
                 <span className="link-rule pb-1">{t.cta}</span>
                 <span aria-hidden="true" className="hero-cta-arrow text-copper">
@@ -287,13 +321,10 @@ export function Hero() {
         {/* Segundo momento: ocupa el lugar de la presentación cuando el hero está fijado */}
         <div data-origin className="hero-origin shell">
           <div className="hero-grid relative">
-            <h2 className="sr-only">{story.origin.title}</h2>
             <div className="hero-text">
-              {story.origin.body.map((p, i) => (
-                <p key={i} data-origin-fade className={i === 0 ? "text-ivory" : "text-ivory/65"}>
-                  {p}
-                </p>
-              ))}
+              <p data-origin-fade className="text-ivory/65">
+                <Tokens text={story.opening.body} code={story.opening.code} accent={story.opening.accent} />
+              </p>
               <div data-origin-fade className="pointer-events-auto mt-6 flex flex-wrap items-center gap-x-6 gap-y-4 md:max-lg:mt-4 md:max-lg:gap-y-1.5">
                 <a href="#contacto" className="btn btn-hello">
                   {story.origin.hello}

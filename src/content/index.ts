@@ -48,7 +48,6 @@ const en: Content = {
   story: storyEn,
   clients: {
     title: clientsEn.title,
-    note: clientsEn.note,
     items: clients.items.map((c) => ({ ...c, ...must(clientsEn.items, c.name) })),
   },
   contact: contact.map((c) => ({ ...c, ...contactEn[c.label] })),

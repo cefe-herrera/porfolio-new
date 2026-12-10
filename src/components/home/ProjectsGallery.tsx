@@ -1,9 +1,11 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import { Lines } from "@/components/Lines";
 import { ProjectArt } from "@/components/ProjectArt";
 import { TransitionLink } from "@/components/motion/RouteTransition";
+import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { pad } from "@/lib/format";
 import { useContent } from "@/lib/lang";
 import { gsap, MQ, registerGsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/motion";
@@ -18,7 +20,7 @@ import { gsap, MQ, registerGsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib
 const HORIZONTAL_MQ = `${MQ.desktop}, (max-width: 1023.98px) and (min-height: 500px) and (orientation: portrait)`;
 
 export function ProjectsGallery() {
-  const { ui, story, projects } = useContent();
+  const { ui, story, projects, clients } = useContent();
   const t = ui.projects;
   const intro = story.projects;
   const root = useRef<HTMLElement>(null);
@@ -26,6 +28,7 @@ export function ProjectsGallery() {
   const track = useRef<HTMLDivElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
+  useFloodCut(root);
 
   useIsoLayoutEffect(() => {
     registerGsap();
@@ -115,11 +118,12 @@ export function ProjectsGallery() {
       ref={root}
       id="proyectos"
       aria-labelledby="proyectos-titulo"
-      className="gallery on-field relative bg-ivory text-graphite"
+      className="gallery on-field flood bg-ivory text-graphite"
     >
+      <FloodLayer />
       <div ref={pin} className="gallery-pin relative">
         <div ref={track} className="gallery-track w-full px-[var(--gutter)] pb-20 pt-10 lg:pt-16">
-          <div className="gallery-intro flex flex-col">
+          <div data-flood-part className="gallery-intro flex flex-col">
             <p className="label-mono mb-4 text-stone">02 — {t.eyebrow}</p>
             <h2 id="proyectos-titulo" className="display text-[clamp(2.75rem,3.9vw,4.25rem)] text-copper-deep">
               <Lines lines={intro.title} />
@@ -127,6 +131,25 @@ export function ProjectsGallery() {
             <p className="mt-6 max-w-[30ch] text-stone">
               {intro.note}
             </p>
+            {clients.items.length > 0 && (
+              <div className="gallery-clients mt-8">
+                <h3 className="label-mono text-stone">{clients.title}</h3>
+                <ul className="mt-3 flex flex-wrap items-center gap-x-7 gap-y-3">
+                  {clients.items.map((c) => (
+                    <li key={c.name}>
+                      <Image
+                        src={c.logo.src}
+                        alt={c.name}
+                        width={c.logo.width}
+                        height={c.logo.height}
+                        sizes="8rem"
+                        className="client-logo h-6 w-auto max-w-[8rem] object-contain object-left"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="mt-8 lg:mt-auto">
               <TransitionLink href="/proyectos" className="btn border-graphite hover:bg-graphite hover:text-ivory">
                 {t.index} <span className="btn-arrow" aria-hidden="true">→</span>
@@ -148,6 +171,7 @@ export function ProjectsGallery() {
           {projects.map((p, i) => (
             <article
               key={p.slug}
+              data-flood-part={i === 0 ? "" : undefined}
               className="gallery-card group relative flex flex-col border-t border-graphite pt-3"
             >
               <div className="label-mono mb-3 flex justify-between gap-4 text-stone">

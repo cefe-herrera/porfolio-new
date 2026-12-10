@@ -8,6 +8,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Parallax } from "@/components/scroll/Parallax";
 import type { CuriosityItem } from "@/content/site";
 import { pad } from "@/lib/format";
+import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { gsap, MQ, registerGsap, useIsoLayoutEffect } from "@/lib/motion";
 import { useContent } from "@/lib/lang";
 
@@ -106,12 +107,14 @@ export function Curiosity() {
   const { title, body } = story.curiosity;
   const root = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
+  useFloodCut(root);
 
   useIsoLayoutEffect(() => {
     registerGsap();
     const el = root.current;
     if (!el || !pin.current) return;
     const mm = gsap.matchMedia();
+
     mm.add(`${MQ.motion} and ${MQ.desktop}`, () => {
       el.dataset.enhanced = "true";
       const q = gsap.utils.selector(el);
@@ -184,9 +187,15 @@ export function Curiosity() {
   }, []);
 
   return (
-    <section ref={root} id="curiosidad" aria-labelledby="curiosidad-titulo" className="curiosity bg-ivory text-graphite">
+    <section
+      ref={root}
+      id="curiosidad"
+      aria-labelledby="curiosidad-titulo"
+      className="curiosity flood bg-ivory text-graphite"
+    >
+      <FloodLayer />
       <div ref={pin} className="cur-pin shell pb-28 pt-20 md:pb-40 md:pt-28">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-graphite pt-3">
+        <div data-flood-part className="cur-head flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-graphite pt-3">
           <h2 id="curiosidad-titulo" className="label-mono">
             01 — {title}
           </h2>
@@ -204,7 +213,11 @@ export function Curiosity() {
           {body.map((item, i) => {
             const flip = i % 2 === 1;
             return (
-              <div key={item.glyph} className="cur-slide grid-editorial items-center gap-y-8">
+              <div
+                key={item.glyph}
+                data-flood-part={i === 0 ? "" : undefined}
+                className="cur-slide grid-editorial items-center gap-y-8"
+              >
                 <div
                   data-plate
                   className={`cur-plate col-span-12 sm:col-span-8 lg:col-span-4 ${flip ? "lg:col-start-8 lg:row-start-1" : "lg:col-start-2"}`}

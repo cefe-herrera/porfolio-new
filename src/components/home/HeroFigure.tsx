@@ -1,16 +1,20 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { skyline } from "@/content/skyline";
+import { WORLD_H, WORLD_W, worldMask } from "@/content/world";
 import { MQ } from "@/lib/motion";
 
-/** Estado que el hero puede animar desde afuera (0 = luz de la mañana, 1 = luz de la tarde). */
+/** Estado que el hero puede animar desde afuera (0 = luz desde la izquierda, 1 = desde la derecha). */
 export type FigureState = { light: number };
 
-const CELL_W = 5; // ancho de cada columna de luz (px CSS)
-const CELL_H = 3;
-const GAP_X = 3;
-const GAP_Y = 2;
+const CELL = 5; // lado de cada píxel del globo (px CSS)
+const STEP = CELL + 2;
+const RAD = Math.PI / 180;
+
+/** Salta, en grados */
+const SALTA = { lat: -24.79, lon: -65.41 };
+/** Hacia dónde mira el globo al asentarse: Sudamérica, con Salta apenas a la izquierda del centro */
+const VIEW = { lat: -14, lon: -52 };
 
 const hash = (a: number, b: number) => {
   const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
@@ -21,28 +25,25 @@ const smooth = (t: number) => {
   const x = clamp(t);
   return x * x * (3 - 2 * x);
 };
-/** Ruido suave en una dimensión */
-const noise = (x: number, seed: number) => {
-  const i = Math.floor(x);
-  const f = x - i;
-  return hash(i, seed) * (1 - smooth(f)) + hash(i + 1, seed) * smooth(f);
-};
-/** Perfil real de los cerros, interpolado (u en 0..1) */
-const ridge = (u: number) => {
-  const p = clamp(u) * (skyline.length - 1);
-  const i = Math.floor(p);
-  const f = p - i;
-  return skyline[i] * (1 - f) + skyline[Math.min(skyline.length - 1, i + 1)] * f;
+const easeOut = (t: number) => 1 - Math.pow(1 - clamp(t), 3);
+
+let mask: Uint8Array | null = null;
+const isLand = (lat: number, lon: number) => {
+  if (!mask) mask = Uint8Array.from(atob(worldMask), (c) => c.charCodeAt(0));
+  const x = ((Math.floor(lon + 180) % WORLD_W) + WORLD_W) % WORLD_W;
+  const y = Math.min(WORLD_H - 1, Math.max(0, Math.floor(90 - lat)));
+  const k = y * WORLD_W + x;
+  return (mask[k >> 3] >> (k & 7)) & 1;
 };
 
 /**
- * Figura del hero: los cerros de Salta dibujados con columnas de luz.
- * - El perfil del fondo es el real de la Quebrada de las Conchas (content/skyline.ts);
- *   los planos más cercanos y los estratos se generan a partir de él.
- * - Al cargar, las columnas suben de abajo hacia arriba: la figura se construye.
- * - Sin borde: se apaga hacia los costados y hacia abajo hasta fundirse con el negro.
+ * Figura del hero: el mundo en píxeles, con Salta marcada en verde.
+ * - La tierra sale de Natural Earth (content/world.ts); el océano es una trama tenue
+ *   con meridianos y paralelos, y el borde del globo se insinúa apenas.
+ * - Al cargar, el globo se enciende desde el centro y gira hasta dejar a Salta a la vista;
+ *   después se mece despacio. La luz cambia de lado con el scroll (state.light).
  * Canvas 2D. Solo se redibuja mientras está en pantalla; con movimiento reducido
- * se dibuja una vez, ya terminada.
+ * se dibuja una vez, ya asentado.
  */
 export function HeroFigure({
   state,
@@ -71,8 +72,6 @@ export function HeroFigure({
 
     let w = 0;
     let h = 0;
-    let cols = 0;
-    let rows = 0;
     let raf = 0;
     let visible = false;
     let start = 0;
@@ -86,85 +85,140 @@ export function HeroFigure({
       cv.width = Math.round(w * dpr);
       cv.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cols = Math.floor(w / (CELL_W + GAP_X));
-      rows = Math.floor(h / (CELL_H + GAP_Y));
       draw(performance.now());
     };
 
     const draw = (now: number) => {
-      if (!cols || !rows) return;
+      if (w < STEP * 4 || h < STEP * 4) return;
       const t = animate ? (now - start) / 1000 : 99;
-      const dir = (state.current?.light ?? 0) * 2 - 1; // -1 luz desde la izquierda, 1 desde la derecha
       ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = light;
+
+      // Globo centrado en la figura, alineado a la grilla de píxeles
+      const R = Math.min(w * 0.46, h * 0.44);
+      const cx = Math.round(w / 2 / STEP) * STEP;
+      const cy = Math.round((h * 0.5) / STEP) * STEP;
+
+      // Giro de entrada y vaivén lento
+      const spin = animate ? 1 - easeOut((t - 0.1) / 2.6) : 0;
+      const lon0 = VIEW.lon - spin * 150 + (animate ? Math.sin(t * 0.18) * 7 * smooth((t - 2.4) / 2) : 0);
+      const lat0 = VIEW.lat;
+      const s0 = Math.sin(lat0 * RAD);
+      const c0 = Math.cos(lat0 * RAD);
+
+      // Luz desde arriba, de la izquierda a la derecha según el scroll
+      const dir = (state.current?.light ?? 0) * 2 - 1;
+      const lx = dir * 0.62;
+      const ly = 0.45;
+      const lz = 0.65;
+      const ln = Math.hypot(lx, ly, lz);
+
+      const grow = animate ? easeOut((t - 0.05) / 1.6) * 1.15 : 2; // encendido desde el centro
       const scan = animate ? ((t * 0.07) % 1.3) - 0.15 : -1; // barrido lento de arriba hacia abajo
+      ctx.fillStyle = light;
 
-      for (let i = 0; i < cols; i++) {
-        const u = i / (cols - 1);
-        // Tres planos: el perfil real al fondo y dos más cercanos derivados de él
-        const r0 = 0.1 + ridge(u) * 0.34;
-        const r1 = r0 + 0.13 + (noise(u * 5, 3) - 0.5) * 0.12 + ridge(1 - u * 0.7) * 0.06;
-        const r2 = r1 + 0.16 + (noise(u * 3 + 9, 7) - 0.5) * 0.14;
-        const s0 = (ridge(u + 0.012) - ridge(u - 0.012)) * 9; // pendiente del perfil
-        const s1 = (noise((u + 0.01) * 5, 3) - noise((u - 0.01) * 5, 3)) * 5;
-        const side = smooth((u - 0.02) / 0.3) * smooth((1 - u) / 0.16); // se apaga hacia los costados
-        // La figura se construye: cada columna sube, de izquierda a derecha
-        const grow = animate ? smooth((t - 0.15 - u * 0.9) / 0.75) : 1;
-        const x = i * (CELL_W + GAP_X);
+      const cols = Math.ceil(w / STEP);
+      const rows = Math.ceil(h / STEP);
 
-        for (let j = 0; j < rows; j++) {
-          const v = j / (rows - 1);
-          if (1 - v > grow) continue;
+      // Salta: dónde cae en la grilla y si está del lado visible
+      const dl = (SALTA.lon - lon0) * RAD;
+      const sp = Math.sin(SALTA.lat * RAD);
+      const cp = Math.cos(SALTA.lat * RAD);
+      const front = s0 * sp + c0 * cp * Math.cos(dl); // > 0: del lado visible
+      const shown = (animate ? smooth((t - 2.3) / 0.5) : 1) * smooth(front / 0.25);
+      const mi = Math.round((cx + R * cp * Math.sin(dl) - CELL / 2) / STEP);
+      const mj = Math.round((cy - R * (c0 * sp - s0 * cp * Math.cos(dl)) - CELL / 2) / STEP);
+
+      for (let j = 0; j < rows; j++) {
+        const sy = j * STEP + CELL / 2;
+        const py = (cy - sy) / R;
+        for (let i = 0; i < cols; i++) {
+          const sx = i * STEP + CELL / 2;
+          const px = (sx - cx) / R;
+          const rho2 = px * px + py * py;
           let b: number;
-          if (v < r0) {
-            // cielo: pocas estrellas tenues
-            if (hash(i, j) < 0.988) continue;
-            b = 0.16 + 0.22 * hash(j, i) * (animate ? 0.6 + 0.4 * Math.sin(t * 1.3 + i * 0.7 + j) : 1);
-          } else if (v < r1) {
-            const d = (v - r0) / (r1 - r0);
-            b = 0.07 + 0.13 * clamp(0.5 - s0 * dir) + 0.05 * (1 - d);
-            if (v - r0 < 0.014) b += 0.42; // la cresta
-          } else if (v < r2) {
-            const d = v - r1;
-            // estratos inclinados de roca
-            const band = Math.sin((d * 70 + u * 16 + noise(u * 8, 5) * 2.5) * 1.0);
-            b = 0.13 + 0.3 * clamp(0.5 - s1 * dir) + (band > 0.25 ? 0.24 : -0.07);
-            b *= 1 - smooth(d / 0.2) * 0.45; // la ladera se oscurece al bajar
-            if (d < 0.014) b += 0.3;
+
+          if (rho2 > 1) {
+            // fuera del globo: pocas estrellas tenues
+            if (hash(i, j) < 0.992 || rho2 < 1.08) continue;
+            b = 0.14 + 0.2 * hash(j, i) * (animate ? 0.6 + 0.4 * Math.sin(t * 1.3 + i * 0.7 + j) : 1);
           } else {
-            const d = v - r2;
-            b = 0.05 + (Math.sin(d * 46 - u * 9) > 0.55 ? 0.09 : 0);
-            if (d < 0.012) b += 0.2;
+            const rho = Math.sqrt(rho2);
+            if (rho > grow) continue;
+            const z = Math.sqrt(1 - rho2);
+            const lat = Math.asin(clamp(z * s0 + py * c0, -1, 1)) / RAD;
+            const lon = lon0 + Math.atan2(px, z * c0 - py * s0) / RAD;
+            const shade = clamp((px * lx + py * ly + z * lz) / ln);
+            const limb = smooth((1 - rho) / 0.35); // se apaga hacia el borde
+
+            if (isLand(lat, lon)) {
+              b = 0.12 + 0.62 * shade;
+              b *= 0.55 + 0.45 * limb;
+              if (hash(i * 3, j * 7) > 0.93) b += 0.12; // textura
+            } else {
+              // océano: trama a cuadros, más meridianos y paralelos cada 30°
+              const mLat = Math.abs(((lat + 90) % 30) - 15) > 14.2;
+              const mLon = Math.abs(((((lon + 180) % 30) + 30) % 30) - 15) > 14.2;
+              if (mLat || mLon) b = 0.07 + 0.1 * shade;
+              else if ((i + j) % 2 === 0) b = 0.035 + 0.05 * shade;
+              else continue;
+              b *= 0.6 + 0.4 * limb;
+            }
+            if (rho > 0.965) b = Math.max(b, 0.16); // contorno
+            if (rho > grow - 0.08) b += 0.35; // frente de encendido
           }
-          // se apaga hacia abajo y hacia los costados
-          b *= side * (1 - smooth((v - 0.5) / 0.42));
-          if (scan >= 0 && Math.abs(v - scan) < 0.02) b *= 1.5;
+
+          if (scan >= 0 && Math.abs(sy / h - scan) < 0.02) b *= 1.5;
           if (animate) b *= 0.93 + 0.07 * hash(i * 13 + Math.floor(t * 4), j);
-          if (b < 0.035) continue;
+          // Alrededor de Salta la tierra se aparta: un foso oscuro que deja leer el punto
+          if (shown > 0) {
+            const dc = Math.max(Math.abs(i - mi), Math.abs(j - mj));
+            if (dc <= 1) b *= 1 - shown;
+            else if (dc <= 3) b *= 1 - 0.55 * shown;
+          }
+          if (b < 0.03) continue;
           ctx.globalAlpha = clamp(b, 0, 0.95);
-          ctx.fillRect(x, j * (CELL_H + GAP_Y), CELL_W, CELL_H);
+          ctx.fillRect(i * STEP, j * STEP, CELL, CELL);
         }
       }
 
-      // Único acento: un punto sobre la cresta, donde está Salta en este relato
-      const mu = 0.34;
-      const mi = Math.round(mu * (cols - 1));
-      const my = (0.1 + ridge(mu) * 0.34) * h;
-      const shown = animate ? smooth((t - 1.5) / 0.5) : 1;
+      // Único acento: Salta
       if (shown > 0) {
-        ctx.globalAlpha = shown;
+        const mx = mi * STEP + CELL / 2; // centro del punto
+        const my = mj * STEP + CELL / 2;
+        const D = 9; // lado del punto
         ctx.fillStyle = accent;
-        const mx = mi * (CELL_W + GAP_X);
-        ctx.fillRect(mx - 1, my - 9, CELL_W + 2, CELL_W + 2);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1;
+
+        // pulso: un cuadro que se abre y se apaga
+        if (animate) {
+          const p = (t * 0.55) % 1;
+          const s = Math.round(D + 4 + p * 30);
+          ctx.globalAlpha = shown * 0.85 * (1 - p);
+          ctx.strokeRect(Math.round(mx - s / 2) + 0.5, Math.round(my - s / 2) + 0.5, s - 1, s - 1);
+        }
+        ctx.globalAlpha = shown;
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 12;
+        ctx.fillRect(Math.round(mx - D / 2), Math.round(my - D / 2), D, D);
+        ctx.shadowBlur = 0;
+
         if (w >= 520) {
-        ctx.globalAlpha = shown * 0.55;
-        ctx.fillRect(mx + 2, my - 9 - 46, 1, 44);
-        ctx.globalAlpha = shown * 0.9;
-        ctx.font = `500 10px ${getComputedStyle(cv).fontFamily}`;
-        ctx.fillText("SALTA", mx + 8, my - 9 - 38);
-        ctx.fillStyle = light;
-        ctx.globalAlpha = shown * 0.5;
-        ctx.fillText(cv.dataset.coordinates ?? "", mx + 8, my - 9 - 25);
+          const lx0 = Math.round(mx);
+          const top = Math.round(my - D / 2) - 6;
+          ctx.font = `500 11px ${getComputedStyle(cv).fontFamily}`;
+          const coords = cv.dataset.coordinates ?? "";
+          const tw = Math.max(ctx.measureText("SALTA").width, ctx.measureText(coords).width);
+          // placa oscura bajo la etiqueta y el tallo, para que no compitan con la tierra
+          ctx.clearRect(lx0 - 2, top - 50, 5, 50);
+          ctx.clearRect(lx0 + 4, top - 58, tw + 10, 34);
+          ctx.globalAlpha = shown * 0.8;
+          ctx.fillRect(lx0, top - 48, 1, 48);
+          ctx.globalAlpha = shown;
+          ctx.fillText("SALTA", lx0 + 9, top - 43);
+          ctx.fillStyle = light;
+          ctx.globalAlpha = shown * 0.75;
+          ctx.fillText(coords, lx0 + 9, top - 29);
         }
       }
       ctx.globalAlpha = 1;

@@ -600,7 +600,7 @@ html[data-lang-pending] body {
     margin: 0;
     z-index: 2;
   }
-  .hero-intro > p,
+  .hero-intro > p:first-of-type,
   .hero-origin .hero-text > p:first-child {
     text-indent: calc(var(--g2) / 0.44); /* la sangría cae sobre la segunda guía */
   }
@@ -759,14 +759,6 @@ html[data-lang-pending] body {
   .gallery[data-enhanced] .card-stack {
     display: none;
   }
-}
-
-/* ───────────────────────── Barrido ───────────────────────── */
-.sweep {
-  background: var(--p-field);
-}
-.sweep[data-enhanced] {
-  background: var(--p-light);
 }
 
 /* ───────────── Retrato duotono (puntos claros sobre oscuro) ─────────────
@@ -937,20 +929,62 @@ html[data-lang-pending] body {
   }
 }
 
-/* ───────────── Logos de clientes: silueta clara; oscura al invertir la celda ───────────── */
+/* ───────────── Logos de clientes: silueta oscura sobre el verde de la galería ───────────── */
 .client-logo {
-  filter: brightness(0) invert(1);
-  opacity: 0.92;
-  transition: filter 0.3s var(--ease-out-expo);
-}
-@media (hover: hover) {
-  .client-link:hover .client-logo {
-    filter: brightness(0);
-  }
-}
-.client-link:focus-visible .client-logo {
   filter: brightness(0);
+  opacity: 0.8;
 }
-.client-link:focus-visible span {
-  color: var(--p-dark);
+
+/* Letras que se revuelven (components/motion/Scramble.tsx): la letra real fija el ancho
+   y queda transparente; encima, un glifo pleno y otro fantasma, corrido. */
+.scr {
+  position: relative;
+  display: inline-block;
+}
+.scr.is-scr {
+  color: transparent;
+}
+.scr.is-scr::after,
+.scr.is-scr::before {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--scr-color, var(--p-accent));
+  pointer-events: none;
+}
+.scr.is-scr::after {
+  content: attr(data-g);
+}
+.scr.is-scr::before {
+  content: attr(data-g2);
+  left: 0.14em;
+  opacity: 0.45;
+}
+.hero-tag {
+  --scr-color: var(--p-dark);
+}
+
+/* ───────────── Corte entre secciones (components/scroll/FloodCut.tsx) ─────────────
+   La sección queda por encima de las anteriores. Su capa fija va detrás de su propio
+   contenido (z -1 dentro de la sección aislada) y por delante de todo lo anterior.
+   Sin JS la capa queda oculta y cada sección se ve con su fondo. */
+.flood {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+}
+.flood-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: inherit;
+  visibility: hidden;
+}
+.flood[data-flood="on"] > .flood-layer {
+  visibility: visible;
+}
+/* Antes del corte, la sección continúa el color de la anterior */
+.flood[data-flood="off"] {
+  background-color: var(--flood-prev);
 }

@@ -97,15 +97,14 @@ export const storyEn: typeof story = {
   },
 };
 
-export const clientsEn: Pick<typeof clients, "title" | "note"> & {
-  items: Record<string, { tag: string; cta?: string }>;
+export const clientsEn: Pick<typeof clients, "title"> & {
+  items: Record<string, { tag: string }>;
 } = {
   title: "Who I've worked with",
-  note: "Some of the companies I've built things with",
   items: {
-    "Poncho Capital": { tag: "Finance", cta: "View case" },
+    "Poncho Capital": { tag: "Finance" },
     LupaProp: { tag: "Real estate" },
-    "Streann Media": { tag: "Streaming", cta: "View experience" },
+    "Streann Media": { tag: "Streaming" },
   },
 };
 

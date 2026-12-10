@@ -28,7 +28,7 @@ function isActive(href: string, pathname: string) {
 }
 
 /**
- * Encabezado fijo + menú lateral accesible.
+ * Encabezado fijo + menú a pantalla completa, accesible.
  * - Diálogo modal: el resto de la página queda `inert` mientras está abierto.
  * - Escape cierra, el foco queda atrapado en el panel y vuelve al botón al cerrar.
  * - La ruta activa se marca con aria-current y un filete cobre.
@@ -141,113 +141,144 @@ export function SiteMenu() {
         </div>
       </header>
 
-      {/* Fondo */}
-      <div
-        aria-hidden="true"
-        onClick={() => close(false)}
-        className={`fixed inset-0 z-[60] bg-graphite/60 backdrop-blur-[2px] transition-opacity duration-500 ${
-          open ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-      />
-
+      {/* Menú a pantalla completa sobre el verde de campo; entra como una cortina desde arriba */}
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`fixed inset-y-0 right-0 z-[70] flex w-full max-w-[34rem] flex-col overflow-y-auto border-l border-ivory/15 bg-graphite-2 text-ivory transition-[translate,visibility] duration-500 ease-[var(--ease-out-expo)] ${
-          open ? "visible translate-x-0" : "invisible translate-x-full"
+        className={`on-field fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-ivory text-graphite transition-[clip-path,visibility] duration-700 ease-[var(--ease-mask)] ${
+          open ? "visible [clip-path:inset(0_0_0_0)]" : "invisible [clip-path:inset(0_0_100%_0)]"
         }`}
       >
-        <div className="flex h-[var(--header-h)] shrink-0 items-center justify-between px-[var(--gutter)]">
-          <p id={titleId} className="label-mono text-ash">
-            {t.title}
-          </p>
-          <button type="button" onClick={() => close()} className="label-mono flex min-h-11 items-center gap-2 px-1">
-            {t.close} <span aria-hidden="true" className="text-lg leading-none">×</span>
-            <span className="sr-only">{t.closeHint}</span>
-          </button>
+        <h2 id={titleId} className="sr-only">
+          {t.title}
+        </h2>
+        {/* Misma barra que el encabezado: el monograma y los botones no se mueven al abrir */}
+        <div className="shell flex h-[var(--header-h)] w-full shrink-0 items-center justify-between">
+          <TransitionLink
+            href="/"
+            className="flex h-10 items-center border border-graphite px-3 transition-colors hover:bg-graphite hover:text-ivory"
+            aria-label={`${site.name}, ${t.home}`}
+          >
+            <span className="label-mono flex items-center gap-2">
+              <span>{site.monogram}</span>
+              <span aria-hidden="true" className="hidden opacity-50 sm:inline">/</span>
+              <span className="hidden sm:inline">{site.name}</span>
+            </span>
+          </TransitionLink>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setLang(other)}
+              lang={htmlLang[other]}
+              aria-label={switchLang.label}
+              className="label-mono flex h-10 min-w-10 items-center justify-center border border-graphite px-3 transition-colors hover:bg-graphite hover:text-ivory"
+            >
+              {switchLang.code}
+            </button>
+            <button
+              type="button"
+              onClick={() => close()}
+              className="label-mono flex h-10 items-center gap-3 bg-graphite px-3 text-ivory transition-colors hover:bg-copper-deep"
+            >
+              {t.close} <span aria-hidden="true" className="w-6 text-center text-lg leading-none">×</span>
+              <span className="sr-only">{t.closeHint}</span>
+            </button>
+          </div>
         </div>
 
-        <nav aria-label={t.navLabel} className="px-[var(--gutter)] pt-6">
-          <ul className="border-t border-ivory/15">
-            {nav.map((item, i) => {
-              const active = isActive(item.href, pathname);
-              return (
-                <li key={item.href} className="border-b border-ivory/15">
-                  <TransitionLink
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    onClick={(e) => {
-                      if (!item.href.includes("#") || pathname !== "/") return;
-                      // Ancla en la misma página: cerramos el panel y luego saltamos.
-                      e.preventDefault();
-                      const id = item.href.split("#")[1];
-                      close(false);
-                      jumpTo(id);
-                    }}
-                    className="group relative flex items-baseline justify-between gap-4 py-4 pl-5"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`absolute left-0 top-1/2 h-[60%] w-[3px] -translate-y-1/2 bg-copper transition-transform duration-300 ${
-                        active ? "scale-y-100" : "scale-y-0"
-                      }`}
-                    />
-                    <span className="font-display text-5xl font-normal uppercase leading-none transition-colors duration-300 group-hover:text-copper sm:text-6xl">
-                      {t.items[item.key]}
-                    </span>
-                    <span className="label-mono text-ash">{active ? t.here : pad(i + 1)}</span>
-                  </TransitionLink>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <div className="mt-10 grid gap-8 px-[var(--gutter)] pb-10 sm:grid-cols-2">
-          <div>
-            <p className="label-mono mb-3 text-ash">{t.cases}</p>
-            <ul className="space-y-2">
-              {projects.map((p) => {
-                const href = `/proyectos/${p.slug}`;
-                const active = pathname === href;
+        {/* Dos columnas que arrancan en la misma línea y llenan el alto disponible */}
+        <div className="shell grid w-full flex-1 gap-x-16 gap-y-10 pb-[var(--gutter)] pt-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:pt-10">
+          <nav aria-label={t.navLabel} className="flex flex-col">
+            <ul className="flex flex-1 flex-col border-t border-graphite">
+              {nav.map((item, i) => {
+                const active = isActive(item.href, pathname);
                 return (
-                  <li key={p.slug}>
+                  <li
+                    key={item.href}
+                    className={`flex flex-1 flex-col justify-center border-b border-graphite/25 transition-[opacity,translate] duration-700 ease-[var(--ease-out-expo)] ${
+                      open ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+                    }`}
+                    style={{ transitionDelay: open ? `${180 + i * 60}ms` : "0ms" }}
+                  >
                     <TransitionLink
-                      href={href}
+                      href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`text-[1.1rem] hover:text-copper ${active ? "text-copper" : ""}`}
+                      onClick={(e) => {
+                        if (!item.href.includes("#") || pathname !== "/") return;
+                        // Ancla en la misma página: cerramos el panel y luego saltamos.
+                        e.preventDefault();
+                        const id = item.href.split("#")[1];
+                        close(false);
+                        jumpTo(id);
+                      }}
+                      className="group relative flex items-baseline justify-between gap-4 py-3 pl-5 lg:py-4"
                     >
-                      {p.title}
+                      <span
+                        aria-hidden="true"
+                        className={`absolute left-0 top-1/2 h-[60%] w-[4px] -translate-y-1/2 bg-graphite transition-transform duration-300 ${
+                          active ? "scale-y-100" : "scale-y-0"
+                        }`}
+                      />
+                      <span className="font-display text-[clamp(2.75rem,9vh,6.5rem)] font-normal uppercase leading-[0.9] transition-[color,translate] duration-300 group-hover:translate-x-2 group-hover:text-copper-deep">
+                        {t.items[item.key]}
+                      </span>
+                      <span className="label-mono text-stone">{active ? t.here : pad(i + 1)}</span>
                     </TransitionLink>
                   </li>
                 );
               })}
             </ul>
-          </div>
-          {contact.length > 0 && (
+          </nav>
+
+          <div
+            className={`grid content-start gap-8 border-t border-graphite pt-5 transition-opacity duration-700 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-[auto_auto_1fr] ${open ? "opacity-100" : "opacity-0"}`}
+            style={{ transitionDelay: open ? "500ms" : "0ms" }}
+          >
             <div>
-              <p className="label-mono mb-3 text-ash">{t.contact}</p>
+              <p className="label-mono mb-3 text-stone">{t.cases}</p>
               <ul className="space-y-2">
-                {contact.map((c) => (
-                  <li key={c.label}>
-                    <a
-                      href={c.href}
-                      className="text-[1.1rem] hover:text-copper"
-                      {...(c.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-                    >
-                      {c.label}
-                    </a>
-                  </li>
-                ))}
+                {projects.map((p) => {
+                  const href = `/proyectos/${p.slug}`;
+                  const active = pathname === href;
+                  return (
+                    <li key={p.slug}>
+                      <TransitionLink
+                        href={href}
+                        aria-current={active ? "page" : undefined}
+                        className={`text-[1.1rem] font-medium hover:text-copper-deep ${active ? "text-copper-deep" : ""}`}
+                      >
+                        {p.title}
+                      </TransitionLink>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
-          )}
+            {contact.length > 0 && (
+              <div>
+                <p className="label-mono mb-3 text-stone">{t.contact}</p>
+                <ul className="space-y-2">
+                  {contact.map((c) => (
+                    <li key={c.label}>
+                      <a
+                        href={c.href}
+                        className="text-[1.1rem] font-medium hover:text-copper-deep"
+                        {...(c.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
+                      >
+                        {c.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p className="label-mono self-end text-stone sm:col-span-2 lg:col-span-1">
+              {site.location} · {site.coordinates}
+            </p>
+          </div>
         </div>
-        <p className="label-mono mt-auto px-[var(--gutter)] pb-6 text-ash">
-          {site.location} · {site.coordinates}
-        </p>
       </div>
     </>
   );
