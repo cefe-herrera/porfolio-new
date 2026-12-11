@@ -281,7 +281,7 @@ export function Hero() {
                   {p}
                 </p>
               ))}
-              <a href="#proyectos" className="hero-cta label-mono mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem]">
+              <a href="/proyectos" className="hero-cta label-mono mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem]">
                 <span className="link-rule pb-1">{t.cta}</span>
                 <span aria-hidden="true" className="hero-cta-arrow text-copper">
                   ↗

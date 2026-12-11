@@ -62,7 +62,8 @@
 }
 
 :root {
-  --gutter: clamp(1rem, 3vw, 2.5rem);
+  /* En iPhone apaisado respeta la muesca y las esquinas redondeadas */
+  --gutter: max(clamp(1rem, 3vw, 2.5rem), env(safe-area-inset-left), env(safe-area-inset-right));
   --header-h: 4.25rem;
   color-scheme: dark light;
 }
@@ -70,6 +71,14 @@
 html {
   background: var(--color-graphite);
   -webkit-text-size-adjust: 100%;
+}
+
+/* Lo que se anima desde fuera de la pantalla (títulos que derivan) no debe
+   ensanchar la página: Safari en iOS deja desplazarla de costado aunque la
+   sección tenga overflow hidden. clip (no hidden) mantiene vivo position: sticky. */
+html,
+body {
+  overflow-x: clip;
 }
 
 body {

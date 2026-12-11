@@ -221,7 +221,7 @@ export function SiteMenu() {
                           active ? "scale-y-100" : "scale-y-0"
                         }`}
                       />
-                      <span className="font-display text-[clamp(2.75rem,9vh,6.5rem)] font-normal uppercase leading-[0.9] transition-[color,translate] duration-300 group-hover:translate-x-2 group-hover:text-copper-deep">
+                      <span className="min-w-0 font-display text-[clamp(2.25rem,min(9vh,11.5vw),6.5rem)] font-normal uppercase leading-[0.9] transition-[color,translate] duration-300 group-hover:translate-x-2 group-hover:text-copper-deep">
                         {t.items[item.key]}
                       </span>
                       <span className="label-mono text-stone">{active ? t.here : pad(i + 1)}</span>

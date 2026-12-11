@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: { title: site.name, description: site.description, locale: "es_AR", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark", viewportFit: "cover" };
 
 // Si se había elegido inglés, oculta el HTML en español hasta que LangSync cambia el texto.
 // El límite de 3 s evita una página en blanco si el resto del JavaScript no carga.
