@@ -159,10 +159,10 @@ export type Client = {
   name: string;
   /** Rubro, en una palabra. */
   tag: string;
-  logo: { src: string; width: number; height: number };
+  logo?: { src: string; width: number; height: number };
 };
 
-/** Con quién trabajé: franja de logos en la entrada de los proyectos. Sacá un ítem para ocultarlo. */
+/** Marcas que aparecen en la galería horizontal de la portada. */
 export const clients: { title: string; items: Client[] } = {
   title: "Con quién trabajé",
   items: [
@@ -170,6 +170,11 @@ export const clients: { title: string; items: Client[] } = {
       name: "Poncho Capital",
       tag: "Finanzas",
       logo: { src: "/images/clients/poncho-logo.png", width: 943, height: 238 },
+    },
+    {
+      name: "DrVirtual",
+      tag: "Salud digital",
+      logo: { src: "/images/clients/drvirtual-logo.png", width: 572, height: 135 },
     },
     {
       name: "LupaProp",
@@ -180,6 +185,11 @@ export const clients: { title: string; items: Client[] } = {
       name: "Streann Media",
       tag: "Streaming",
       logo: { src: "/images/clients/streann-logo.png", width: 964, height: 328 },
+    },
+    {
+      name: "FMA Coliving",
+      tag: "Alojamiento",
+      logo: { src: "/images/clients/fma-logo.png", width: 599, height: 385 },
     },
   ],
 };

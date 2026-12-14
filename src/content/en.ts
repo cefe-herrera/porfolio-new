@@ -103,8 +103,10 @@ export const clientsEn: Pick<typeof clients, "title"> & {
   title: "Who I've worked with",
   items: {
     "Poncho Capital": { tag: "Finance" },
+    DrVirtual: { tag: "Digital health" },
     LupaProp: { tag: "Real estate" },
     "Streann Media": { tag: "Streaming" },
+    "FMA Coliving": { tag: "Accommodation" },
   },
 };
 
