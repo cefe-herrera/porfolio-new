@@ -19,7 +19,7 @@ export const experience: Experience[] = [
     project: "Santander Tecnología",
     role: "Desarrollador full-stack",
     period: "Dic 2024 — Actualidad",
-    summary: "Servicios REST y evolución funcional de una plataforma de gestión documental.",
+    summary: "Desarrollo funciones para una plataforma de gestión documental, desde la interfaz hasta los servicios que la sostienen.",
     responsibilities: [
       "Desarrollo y mantenimiento de servicios REST para la plataforma documental.",
       "Implementación de nuevas funcionalidades de punta a punta, del frontend a los servicios.",

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { HeroFigure, type FigureState } from "./HeroFigure";
+import { TransitionLink } from "@/components/motion/RouteTransition";
 import { ScrambleText, scramble } from "@/components/motion/Scramble";
 import { useContent } from "@/lib/lang";
 import { gsap, MQ, registerGsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/motion";
@@ -122,7 +123,7 @@ export function Hero() {
           start: "top top",
           end: "+=100%",
           pin: true,
-          scrub: 0.5,
+          scrub: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -138,8 +139,7 @@ export function Hero() {
       // La presentación sale y enseguida entra el segundo texto: sin superponerse y sin hueco.
       tl.to(q("[data-intro]"), { autoAlpha: 0, y: -16, duration: 0.24 }, 0.04)
         .to(origin, { autoAlpha: 1, y: 0, duration: 0.24, stagger: 0.08, ease: "power2.out" }, 0.27)
-        .to(figure.current, { light: 1, duration: 0.8 }, 0.05)
-        .to({}, { duration: 0.3 }); // pausa para leer el segundo momento completo
+        .to(figure.current, { light: 1, duration: 0.8 }, 0.05);
 
       return () => {
         delete el.dataset.enhanced;
@@ -183,7 +183,7 @@ export function Hero() {
             y: 0,
             autoAlpha: 1,
             ease: "power2.out",
-            scrollTrigger: { trigger: item, start: "top 96%", end: "top 66%", scrub: 0.5 },
+            scrollTrigger: { trigger: item, start: "top 96%", end: "top 66%", scrub: true },
           }
         );
       });
@@ -281,12 +281,12 @@ export function Hero() {
                   {p}
                 </p>
               ))}
-              <a href="/proyectos" className="hero-cta label-mono mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem]">
+              <TransitionLink href="/proyectos" className="hero-cta label-mono mt-4 inline-flex min-h-11 items-center gap-2 text-[0.9375rem]">
                 <span className="link-rule pb-1">{t.cta}</span>
                 <span aria-hidden="true" className="hero-cta-arrow text-copper">
                   ↗
                 </span>
-              </a>
+              </TransitionLink>
             </div>
 
             {/* Pie: contacto, frase partida y año, cada uno sobre su guía (solo escritorio) */}

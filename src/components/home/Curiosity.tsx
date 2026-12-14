@@ -8,8 +8,8 @@ import { Reveal } from "@/components/motion/Reveal";
 import { Parallax } from "@/components/scroll/Parallax";
 import type { CuriosityItem } from "@/content/site";
 import { pad } from "@/lib/format";
-import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { gsap, MQ, registerGsap, useIsoLayoutEffect } from "@/lib/motion";
+import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { useContent } from "@/lib/lang";
 
 /** Destaca la palabra `mark` dentro de la frase. */
@@ -107,8 +107,8 @@ export function Curiosity() {
   const { title, body } = story.curiosity;
   const root = useRef<HTMLElement>(null);
   const pin = useRef<HTMLDivElement>(null);
-  useFloodCut(root);
 
+  useFloodCut(root);
   useIsoLayoutEffect(() => {
     registerGsap();
     const el = root.current;
@@ -171,7 +171,7 @@ export function Curiosity() {
     // Teléfono y tablet: las láminas van apiladas; cada una abre su telón al entrar.
     mm.add(`${MQ.motion} and (max-width: 1023.98px), ${MQ.motion} and (max-height: 599.98px)`, () => {
       const q = gsap.utils.selector(el);
-      q("[data-plate]").forEach((plate) => {
+      q("[data-plate]").slice(1).forEach((plate) => {
         if (plate.getBoundingClientRect().top < window.innerHeight * 0.9) return;
         const frame = plate.querySelector("figure > div");
         const caption = plate.querySelector("figcaption");
@@ -194,7 +194,7 @@ export function Curiosity() {
       className="curiosity flood bg-ivory text-graphite"
     >
       <FloodLayer />
-      <div ref={pin} className="cur-pin shell pb-28 pt-20 md:pb-40 md:pt-28">
+      <div ref={pin} className="cur-pin shell pb-28 pt-10 md:pb-40 md:pt-16">
         <div data-flood-part className="cur-head flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-graphite pt-3">
           <h2 id="curiosidad-titulo" className="label-mono">
             01 — {title}
@@ -209,7 +209,7 @@ export function Curiosity() {
           </p>
         </div>
 
-        <div className="cur-slides mt-14 space-y-20 md:mt-20 md:space-y-28">
+        <div className="cur-slides mt-8 space-y-20 md:mt-12 md:space-y-28">
           {body.map((item, i) => {
             const flip = i % 2 === 1;
             return (

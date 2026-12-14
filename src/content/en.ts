@@ -14,7 +14,7 @@ export const siteEn: Partial<{ [K in keyof typeof site]: Widen<(typeof site)[K]>
   role: "Software developer",
   coordinates: "24.79°S · 65.41°W",
   description:
-    "Software developer in Salta, Argentina. I like building end to end: from the idea until someone can use it.",
+    "Independent software developer in Salta, Argentina. Projects and engineering decisions in hospitality, healthcare and finance.",
 };
 
 export const stackEn: typeof stack = {
@@ -32,7 +32,7 @@ export const stackGroupsEn: Record<string, string> = { "Datos y despliegue": "Da
 
 export const storyEn: typeof story = {
   opening: {
-    body: "I like building things end to end. I can spend hours trying to understand how something works. That curiosity also leads me to science, to novels and to heading out around Salta with my camera.",
+    body: "To understand an organization, I like to follow a task from end to end. Who starts it? What does the next person need to know? That curiosity about how things work also draws me to science.",
     code: "end to end",
     accent: "science",
   },
@@ -45,9 +45,9 @@ export const storyEn: typeof story = {
   origin: {
     title: "What I do",
     body: [
-      "I'm a product-minded fullstack developer focused on creating digital solutions that impact people.",
+      "I'm an independent software developer based in Salta. Before I write code, I want to understand how the people who will use it work.",
     ],
-    available: "Available for freelance work",
+    available: "",
     hello: "Say hello",
   },
   curiosity: {
@@ -93,7 +93,7 @@ export const storyEn: typeof story = {
   },
   closing: {
     title: ["Something", "in mind?", "Let's talk."],
-    note: "Write to me wherever suits you best.",
+    note: "I enjoy meeting people and talking about projects, even when they're still just an idea.",
   },
 };
 
@@ -154,16 +154,16 @@ export const projectsEn: Record<string, ProjectText> = {
     role: "End-to-end design and development",
     scope: ["Product", "Interface", "Integrations", "Backend", "Deployment"],
     summary:
-      "I wanted other services to be able to check availability, get quotes and enter bookings in Cloudbeds without anyone having to open the website. I built the service, its API and the panel to operate it.",
-    caption: "Bookings ↔ payments",
+      "Managing a booking meant opening Cloudbeds. I designed an integration so other systems could check availability, get quotes and book a stay.",
+    caption: "Availability → booking",
     // BORRADOR: traduce un texto por revisar
     problem:
-      "Bookings for several properties are managed in Cloudbeds, and everything went through its web interface. I wanted other services to be able to check availability, quote, book and cancel through an API. The catch: each operation takes between 1 and 30 seconds, they run one at a time, and there are real guests on the other side.",
+      "A booking can go through before its confirmation arrives. The challenge was to distinguish a pending request from a failed one before deciding whether to try again.",
     participation: [
       "Product: I defined what the gateway had to expose and how it would be operated day to day.",
       "Backend: the service and its REST contract (availability, quotes, bookings and cancellation), with role-based permissions and API keys scoped by operation and by property.",
       "Interface: the admin panel, with monitoring, operation log, properties, bookings, API keys, users and auditing.",
-      "Deployment: I got it running on a VPS, behind HTTPS.",
+      "I deployed the service and its administration panel.",
     ],
     decisions: [
       {
@@ -204,12 +204,12 @@ export const projectsEn: Record<string, ProjectText> = {
     role: "Full-stack developer",
     scope: [],
     summary:
-      "I worked on salud.com's telemedicine platform: remote consultations and electronic prescriptions, connected to each other.",
+      "A remote consultation can end with a prescription. At salud.com I worked on connecting those two parts of patient care.",
     stack: ["TypeScript", "REST", "Electronic prescriptions"],
     caption: "Consultation → prescription",
     // BORRADOR: traduce un texto por revisar
     problem:
-      "The consultation, the patient's data and the prescription had to be connected with no manual steps in between, while meeting the requirements for an electronic prescription.",
+      "Practitioners needed to issue a prescription linked to the consultation and the patient’s details.",
     participation: [
       "I developed consultation flows for practitioners and patients.",
       "I integrated the electronic prescription process with the consultation.",
@@ -238,12 +238,12 @@ export const projectsEn: Record<string, ProjectText> = {
     role: "Full-stack developer",
     scope: ["Backend", "Integration tests"],
     summary:
-      "I worked on NAIC Vision2's annual reconciliation and built integration tests so the rules could be changed without crossing our fingers.",
+      "During the annual close in NAIC Vision2, changing a rule could affect which records matched. I worked on those rules and their integration tests.",
     stack: ["Integration tests", "SQL"],
     caption: "Annual close · 12 periods",
     // BORRADOR: traduce un texto por revisar
     problem:
-      "The annual reconciliation cross-checks a huge number of records using rules that rarely change but don't forgive mistakes. Validating a change meant running the whole process and reviewing the results by hand.",
+      "When a rule changed, we needed to distinguish records that should still match from those where a different outcome was expected.",
     participation: [
       "I developed and fixed rules in the annual reconciliation process.",
       "I designed integration tests with representative data.",
@@ -272,11 +272,11 @@ export const projectsEn: Record<string, ProjectText> = {
     role: "Full-stack developer",
     scope: ["Infrastructure", "Deployment"],
     summary:
-      "I took care of Poncho Capital's infrastructure on GCP and of how deployment evolved: from manual steps to releases that go out the same way every time.",
+      "Releasing a new version at Poncho Capital involved several manual steps. I worked on the infrastructure and automated the release process.",
     caption: "Build → image → service",
     // BORRADOR: traduce un texto por revisar
     problem:
-      "Deployments depended on manual steps and on things only a few people knew. Each release was slower than it needed to be and hard to roll back.",
+      "The team needed a repeatable way to release software and identify which version was deployed in each environment.",
     participation: [
       "I containerized the services and defined the environments.",
       "I automated the build and the deployment on GCP.",
@@ -308,7 +308,7 @@ export const experienceEn: Record<string, ExperienceText> = {
   RHT: {
     role: "Full-stack developer",
     period: "Dec 2024 — Present",
-    summary: "REST services and functional evolution of a document management platform.",
+    summary: "I develop features for a document management platform, from the interface to the services behind it.",
     responsibilities: [
       "Development and maintenance of REST services for the document platform.",
       "End-to-end implementation of new features, from the frontend to the services.",

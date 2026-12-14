@@ -5,8 +5,8 @@ import Image from "next/image";
 import { Lines } from "@/components/Lines";
 import { ProjectArt } from "@/components/ProjectArt";
 import { TransitionLink } from "@/components/motion/RouteTransition";
-import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { pad } from "@/lib/format";
+import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { useContent } from "@/lib/lang";
 import { gsap, MQ, registerGsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/motion";
 
@@ -28,8 +28,8 @@ export function ProjectsGallery() {
   const track = useRef<HTMLDivElement>(null);
   const counter = useRef<HTMLSpanElement>(null);
   const bar = useRef<HTMLSpanElement>(null);
-  useFloodCut(root);
 
+  useFloodCut(root);
   useIsoLayoutEffect(() => {
     registerGsap();
     const el = root.current;
@@ -44,18 +44,26 @@ export function ProjectsGallery() {
 
       el.dataset.enhanced = "true";
       const distance = () => Math.max(0, trackEl.scrollWidth - window.innerWidth);
+      // La pista empieza a moverse al llegar y termina mientras la sección siguiente asoma.
+      const overlap = () => Math.min(window.innerHeight * 0.12, distance() / 4);
       const cards = gsap.utils.toArray<HTMLElement>(".gallery-card", trackEl);
+
+      ScrollTrigger.create({
+        trigger: pin.current,
+        start: "top top",
+        end: () => `+=${distance() - 2 * overlap()}`,
+        pin: true,
+        anticipatePin: 1,
+      });
 
       gsap.to(trackEl, {
         x: () => -distance(),
         ease: "none",
         scrollTrigger: {
-          trigger: pin.current,
-          start: "top top",
+          trigger: el,
+          start: () => `top ${overlap()}px`,
           end: () => `+=${distance()}`,
-          pin: true,
-          scrub: 0.6,
-          anticipatePin: 1,
+          scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;

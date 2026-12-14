@@ -69,13 +69,13 @@ export function ProjectArt({
 function Motif({ motif, t }: { motif: LocalProject["art"]["motif"]; t: ArtText }) {
   switch (motif) {
     case "ledger": {
-      // Dos columnas (reservas / pagos) con enlaces de conciliación.
+      // Dos columnas (reservas / disponibilidad) con enlaces de conciliación.
       const rows = [0, 1, 2, 3, 4, 5];
       const match = [0, 2, 1, 3, 5, 4];
       return (
         <g fontFamily="var(--font-mono)" fontSize="13">
           <text x="120" y="92" data-f={"soft"}>{t.bookings}</text>
-          <text x="520" y="92" data-f={"soft"}>{t.payments}</text>
+          <text x="520" y="92" data-f={"soft"}>{t.availability}</text>
           {rows.map((r) => (
             <g key={r}>
               <rect x="120" y={112 + r * 58} width="170" height="34" fill="none" data-s={"ink"} strokeWidth="1.2" />

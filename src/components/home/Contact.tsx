@@ -1,15 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
+import Image from "next/image";
 import { Lines } from "@/components/Lines";
-import { Drift } from "@/components/scroll/Drift";
 import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { useContent } from "@/lib/lang";
 
 /**
  * Contacto: solo enlaces reales configurados en content/site.ts.
- * Scroll: deriva. Las líneas del título entran desde lados opuestos.
  */
 export function Contact() {
   const { ui, contact, site, story } = useContent();
@@ -23,7 +21,6 @@ export function Contact() {
       className="grain flood overflow-hidden bg-graphite"
     >
       <FloodLayer />
-      {/* Foto de fondo: misma capa que el corte pero después en el DOM, así queda encima de él */}
       <div data-flood-part className="absolute inset-0 -z-[1]">
         <Image
           src="/images/salta-ciudad.webp"
@@ -38,9 +35,9 @@ export function Contact() {
       <div className="shell grid-editorial gap-y-12 pb-20 pt-28 md:pt-40">
         <div data-flood-part className="col-span-12 lg:col-span-7">
           <p className="label-mono mb-4 text-ash">05 — {ui.contact.eyebrow}</p>
-          <Drift as="h2" className="display text-[clamp(3rem,8vw,8rem)]" id="contacto-titulo">
+          <h2 className="display text-[clamp(3rem,8vw,8rem)]" id="contacto-titulo">
             <Lines lines={story.closing.title} accentLast />
-          </Drift>
+          </h2>
           <p className="mt-8 max-w-[44ch] text-lg text-ivory/80">{story.closing.note}</p>
         </div>
 

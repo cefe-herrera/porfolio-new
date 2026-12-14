@@ -1,13 +1,13 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
+import Image from "next/image";
 import { Glyph } from "@/components/Glyph";
 import { Lines } from "@/components/Lines";
 import { InView } from "@/components/motion/InView";
-import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { TextFill } from "@/components/scroll/TextFill";
 import { pad } from "@/lib/format";
+import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { useContent } from "@/lib/lang";
 
 /**

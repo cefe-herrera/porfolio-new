@@ -3,6 +3,7 @@ import { Contact } from "./Contact";
 import { Curiosity } from "./Curiosity";
 import { Experience } from "./Experience";
 import { Hero } from "./Hero";
+import { ProjectsGallery } from "./ProjectsGallery";
 import { Stack } from "./Stack";
 
 /**
@@ -23,8 +24,8 @@ export type HomeSection = {
 export const homeSections: HomeSection[] = [
   { key: "presentacion", label: "La persona", scroll: "Fijado con cambio de estado", Component: Hero },
   { key: "curiosidad", label: "Lo que me da curiosidad", scroll: "Fijado: cada tema reemplaza al anterior", Component: Curiosity },
-  // Galería de proyectos (ProjectsGallery) retirada temporalmente: se va a rehacer.
+  { key: "proyectos", label: "Proyectos", scroll: "Galería horizontal", Component: ProjectsGallery },
   { key: "stack", label: "Con qué construyo", scroll: "Columna pegajosa + lista que se enciende", Component: Stack },
   { key: "experiencia", label: "Dónde trabajé", scroll: "Riel de progreso", Component: Experience },
-  { key: "contacto", label: "Cierre", scroll: "Deriva del título", Component: Contact },
+  { key: "contacto", label: "Cierre", scroll: "Flujo natural", Component: Contact },
 ];

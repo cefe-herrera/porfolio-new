@@ -749,6 +749,7 @@ html[data-lang-pending] body {
     width: 84vw;
   }
   .gallery[data-enhanced] .gallery-intro {
+    width: 76vw;
     justify-content: center;
   }
   .gallery[data-enhanced] .gallery-card:nth-of-type(n) {

@@ -65,17 +65,17 @@ export const projects: Project[] = [
     scope: ["Producto", "Interfaz", "Integraciones", "Backend", "Despliegue"],
     period: "",
     summary:
-      "Quería que otros servicios pudieran consultar disponibilidad, cotizar y cargar reservas en Cloudbeds sin que alguien tuviera que entrar a la web. Armé el servicio, su API y el panel para operarlo.",
+      "Gestionar una reserva implicaba entrar a Cloudbeds. Diseñé una integración para que otros sistemas pudieran consultar disponibilidad, cotizar y reservar.",
     stack: ["TypeScript", "Node.js", "Fastify", "PostgreSQL", "Docker"],
-    art: { motif: "ledger", caption: "Reservas ↔ pagos" },
+    art: { motif: "ledger", caption: "Disponibilidad → reserva" },
     // BORRADOR basado en el producto real: revisar antes de publicar
     problem:
-      "Las reservas de varias propiedades se manejan en Cloudbeds y todo pasaba por su interfaz web. Yo quería que otros servicios pudieran consultar disponibilidad, cotizar, reservar y cancelar por API. El detalle: cada operación tarda entre 1 y 30 segundos, van de a una y del otro lado hay huéspedes reales.",
+      "Una reserva puede quedar registrada aunque la confirmación tarde en llegar. El desafío era distinguir una operación pendiente de una fallida antes de decidir si correspondía repetirla.",
     participation: [
       "Producto: definí qué tenía que exponer el gateway y cómo se iba a operar todos los días.",
       "Backend: el servicio y su contrato REST (disponibilidad, cotización, reservas y cancelación), con permisos por perfil y API keys con alcance por operación y por propiedad.",
       "Interfaz: el panel de administración, con monitoreo, registro de operaciones, propiedades, reservas, API keys, usuarios y auditoría.",
-      "Despliegue: lo puse a correr en un VPS, detrás de HTTPS.",
+      "Me ocupé del despliegue del servicio y del panel de administración.",
     ],
     decisions: [
       {
@@ -123,12 +123,12 @@ export const projects: Project[] = [
     scope: [], // pendiente: marcar qué capas hiciste
     period: "",
     summary:
-      "Trabajé en la plataforma de telemedicina de salud.com: consultas a distancia y recetas electrónicas, conectadas entre sí.",
+      "Una consulta a distancia puede terminar con una receta. En salud.com trabajé en la conexión entre esos dos momentos de la atención.",
     stack: ["TypeScript", "REST", "Receta electrónica"],
     art: { motif: "pulse", caption: "Consulta → receta" },
     // BORRADOR: redactado sin datos del proyecto. Revisar todo antes de publicar.
     problem:
-      "Había que conectar la consulta, los datos del paciente y la receta sin pasos manuales en el medio, y cumpliendo lo que exige una receta electrónica.",
+      "El profesional necesitaba emitir una receta vinculada a la consulta y a los datos del paciente.",
     participation: [
       "Desarrollé flujos de consulta para profesionales y pacientes.",
       "Integré el circuito de la receta electrónica con la consulta.",
@@ -164,12 +164,12 @@ export const projects: Project[] = [
     scope: ["Backend", "Pruebas de integración"],
     period: "",
     summary:
-      "Trabajé sobre la reconciliación anual de NAIC Vision2 y armé pruebas de integración para poder tocar las reglas sin cruzar los dedos.",
+      "En el cierre anual de NAIC Vision2, cambiar una regla podía afectar la correspondencia entre registros. Trabajé en esas reglas y en sus pruebas de integración.",
     stack: ["Pruebas de integración", "SQL"],
     art: { motif: "ledger-annual", caption: "Cierre anual · 12 períodos" },
     // BORRADOR: redactado sin datos del proyecto. Revisar todo antes de publicar.
     problem:
-      "La reconciliación anual cruza muchísimos registros con reglas que cambian poco, pero que no perdonan errores. Para validar un cambio había que correr el proceso completo y revisar los resultados a mano.",
+      "Al modificar una regla, había que distinguir qué registros debían seguir coincidiendo y en cuáles se esperaba un resultado distinto.",
     participation: [
       "Desarrollé y corregí reglas del proceso de reconciliación anual.",
       "Diseñé pruebas de integración con datos representativos.",
@@ -205,12 +205,12 @@ export const projects: Project[] = [
     scope: ["Infraestructura", "Despliegue"],
     period: "",
     summary:
-      "Me ocupé de la infraestructura de Poncho Capital en GCP y de cómo fue cambiando el despliegue: de pasos manuales a entregas que salen igual cada vez.",
+      "Publicar una nueva versión de Poncho Capital requería varios pasos manuales. Trabajé en la infraestructura y en la automatización de esas entregas.",
     stack: ["GCP", "Docker", "CI/CD"],
     art: { motif: "layers", caption: "Build → imagen → servicio" },
     // BORRADOR: redactado sin datos del proyecto. Revisar todo antes de publicar.
     problem:
-      "Los despliegues dependían de pasos manuales y de cosas que sabían pocas personas. Cada entrega era más lenta de lo necesario y difícil de volver atrás.",
+      "El equipo necesitaba poder repetir una entrega e identificar qué versión estaba desplegada en cada entorno.",
     participation: [
       "Puse los servicios en contenedores y definí los entornos.",
       "Automaticé el build y el despliegue en GCP.",

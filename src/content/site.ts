@@ -11,9 +11,9 @@ export const site = {
   location: "Salta, Argentina",
   coordinates: "24.79°S · 65.41°O",
   year: 2026,
-  url: "https://armandoherrera.dev", // TODO: reemplazar por el dominio real
+  url: "https://cefeherrera.dev",
   description:
-    "Desarrollador de software en Salta, Argentina. Me gusta construir de punta a punta: desde la idea hasta que alguien puede usarla.",
+    "Desarrollador de software independiente en Salta, Argentina. Proyectos y decisiones de ingeniería en hotelería, salud y finanzas.",
   stack: ["TypeScript", "Angular", "React / Next.js", "Node.js", "Java · Spring Boot", "SQL", "GCP · AWS", "Docker"],
 } as const;
 
@@ -71,7 +71,7 @@ export const stack = {
 export const story = {
   /** 1. Presentación (primera pantalla, junto al nombre). */
   opening: {
-    body: "Me gusta construir cosas de punta a punta. Puedo pasar horas tratando de entender cómo funciona algo. Esa curiosidad también me lleva a la ciencia, a las novelas y a salir con la cámara por Salta.",
+    body: "Para entender una organización, me gusta seguir una tarea de punta a punta. ¿Quién la empieza? ¿Qué necesita saber la próxima persona? Esa curiosidad por cómo funcionan las cosas también me acerca a la ciencia.",
     /** Dos palabras tratadas dentro de la presentación: una como código (verde) y otra en cursiva (rojo). */
     code: "de punta a punta",
     accent: "ciencia",
@@ -91,10 +91,10 @@ export const story = {
   origin: {
     title: "Qué hago", // solo para lectores de pantalla: el texto reemplaza al título
     body: [
-      "Soy un desarrollador fullstack con mentalidad de producto, enfocado en crear soluciones digitales que impacten en las personas.",
+      "Soy desarrollador de software independiente en Salta. Antes de escribir código, me interesa entender cómo trabaja la gente que va a usarlo.",
     ],
     /** Dejalo vacío ("") para ocultar el aviso cuando no estés disponible. */
-    available: "Disponible para trabajo freelance",
+    available: "",
     hello: "Saludame",
   },
 
@@ -151,7 +151,7 @@ export const story = {
   /** 5. Cierre. */
   closing: {
     title: ["¿Tenés algo", "en mente?", "Hablemos."],
-    note: "Escribime por donde te quede más cómodo.",
+    note: "Me gusta conocer gente y conversar sobre proyectos, incluso cuando todavía son una idea.",
   },
 };
 
