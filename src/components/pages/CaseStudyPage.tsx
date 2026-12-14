@@ -164,8 +164,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
           <dl className="label-mono col-span-12 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 self-end border-t border-ivory/20 pt-3 lg:col-span-5 lg:col-start-8">
             <dt className="text-ash">{ui.projects.client}</dt>
             <dd>{p.client}</dd>
-            <dt className="text-ash">{ui.projects.role}</dt>
-            <dd>{p.role}</dd>
+            {p.role && <><dt className="text-ash">{ui.projects.role}</dt><dd>{p.role}</dd></>}
             {p.scope.length > 0 ? (
               <>
                 <dt className="text-ash">{ui.projects.did}</dt>
@@ -178,8 +177,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
                 <dd>{p.period}</dd>
               </>
             ) : null}
-            <dt className="text-ash">Stack</dt>
-            <dd>{p.stack.join(" · ")}</dd>
+            {p.stack.length > 0 && <><dt className="text-ash">Stack</dt><dd>{p.stack.join(" · ")}</dd></>}
           </dl>
         </div>
         <div className="shell pb-6">

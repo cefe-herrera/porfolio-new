@@ -29,7 +29,7 @@ export function Contact() {
           sizes="100vw"
           className="object-cover opacity-45"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-graphite via-graphite/55 to-graphite" />
+        <div className="salta-screen absolute inset-0 bg-gradient-to-b from-graphite via-graphite/55 to-graphite" />
       </div>
 
       <div className="shell grid-editorial gap-y-12 pb-20 pt-28 md:pt-40">

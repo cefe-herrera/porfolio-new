@@ -67,11 +67,7 @@ const es = {
   contact: { eyebrow: "Contacto", photo: "Salta desde el cerro San Bernardo" },
   /** Textos dentro de las composiciones gráficas de los proyectos. */
   art: {
-    label: "Composición gráfica provisoria",
-    placeholder: "Fig. provisoria",
-    bookings: "RESERVAS",
-    availability: "DISPONIBILIDAD",
-    balance: "Σ ESPERADO = Σ CONCILIADO",
+    label: "Esquema",
     layers: ["SERVICIO", "IMAGEN v·n", "BUILD", "FUENTE"],
   },
 };
@@ -142,11 +138,7 @@ const en: UI = {
   },
   contact: { eyebrow: "Contact", photo: "Salta from San Bernardo Hill" },
   art: {
-    label: "Placeholder artwork",
-    placeholder: "Placeholder fig.",
-    bookings: "BOOKINGS",
-    availability: "AVAILABILITY",
-    balance: "Σ EXPECTED = Σ RECONCILED",
+    label: "Diagram",
     layers: ["SERVICE", "IMAGE v·n", "BUILD", "SOURCE"],
   },
 };

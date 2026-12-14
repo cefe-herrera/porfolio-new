@@ -10,7 +10,7 @@ import { SkipLink } from "@/components/SkipLink";
 import { LANG_KEY } from "@/content/lang";
 import { site } from "@/content/site";
 
-// Única familia del sitio: 400 títulos, 500 texto y etiquetas, 600 énfasis.
+// Rajdhani para títulos y detalles de la portada.
 const rajdhani = Rajdhani({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-rajdhani", display: "swap" });
 
 export const metadata: Metadata = {

@@ -1,9 +1,7 @@
 "use client";
 
 import { Lines } from "@/components/Lines";
-import { ProjectArt } from "@/components/ProjectArt";
-import { TransitionLink } from "@/components/motion/RouteTransition";
-import { Reveal } from "@/components/motion/Reveal";
+import { ProjectRow } from "@/components/ProjectRow";
 import { categories as categoryNames } from "@/content/projects";
 import { pad } from "@/lib/format";
 import { useContent, usePageTitle } from "@/lib/lang";
@@ -52,64 +50,16 @@ export function ProjectsPage() {
       <div className="shell space-y-20 pb-28">
         {groups.map((g) => (
           <section key={g.id} id={g.id} aria-labelledby={`${g.id}-t`}>
-            <div className="mb-6 flex items-baseline justify-between border-b border-graphite pb-3">
+            <div className="flex items-baseline justify-between pb-3">
               <h2 id={`${g.id}-t`} className="label-mono text-[0.9375rem]">
                 {g.category}
               </h2>
               <span className="label-mono text-stone">{pad(g.items.length)}</span>
             </div>
-            <ul className="grid gap-x-6 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-              {g.items.map((p) => {
-                const n = projects.indexOf(p) + 1;
-                return (
-                  <Reveal as="li" key={p.slug} className="group relative flex flex-col">
-                    <ProjectArt
-                      project={p}
-                      t={ui.art}
-                      tone={n % 2 ? "dark" : "light"}
-                      className="aspect-[4/3] w-full"
-                      sizes="(min-width: 1280px) 30vw, (min-width: 768px) 46vw, 100vw"
-                    />
-                    <div className="label-mono mt-4 flex justify-between gap-4 text-stone">
-                      <span>{pad(n)}</span>
-                      <span>{p.client}</span>
-                    </div>
-                    <h3 className="display mt-2 text-[clamp(2rem,3vw,2.75rem)]">
-                      <TransitionLink
-                        href={`/proyectos/${p.slug}`}
-                        className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-copper"
-                      >
-                        {p.title}
-                      </TransitionLink>
-                    </h3>
-                    <p className="mt-2 text-stone">{p.summary}</p>
-                    <dl className="label-mono mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-graphite/20 pt-3 text-[0.8125rem]">
-                      <dt className="text-stone">{ui.projects.role}</dt>
-                      <dd>{p.role}</dd>
-                      {p.scope.length > 0 ? (
-                        <>
-                          <dt className="text-stone">{ui.projects.did}</dt>
-                          <dd>{p.scope.join(" · ")}</dd>
-                        </>
-                      ) : null}
-                      <dt className="text-stone">Stack</dt>
-                      <dd>{p.stack.join(" · ")}</dd>
-                      {p.period ? (
-                        <>
-                          <dt className="text-stone">{ui.projects.period}</dt>
-                          <dd>{p.period}</dd>
-                        </>
-                      ) : null}
-                    </dl>
-                    <span
-                      aria-hidden="true"
-                      className="label-mono mt-4 inline-flex w-fit items-center gap-2 border-b border-copper-deep pb-1 text-copper-deep"
-                    >
-                      {ui.projects.viewCase} <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-                    </span>
-                  </Reveal>
-                );
-              })}
+            <ul>
+              {g.items.map((project) => (
+                <ProjectRow key={project.slug} project={project} number={projects.indexOf(project) + 1} />
+              ))}
             </ul>
           </section>
         ))}

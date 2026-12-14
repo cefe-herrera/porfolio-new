@@ -27,7 +27,7 @@ const es = {
   clients,
   contact,
   photoCredits: photoCredits.map((c) => ({ ...c, title: c.title as string, author: c.author as string, license: c.license as string })),
-  categories: categories as string[],
+  categories: [...categories] as string[],
   projects: projects as LocalProject[],
   experience: experience as Experience[],
 };

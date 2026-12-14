@@ -94,14 +94,17 @@ export function HeroFigure({
       ctx.clearRect(0, 0, w, h);
 
       // Globo centrado en la figura, alineado a la grilla de píxeles
-      const R = Math.min(w * 0.46, h * 0.44);
+      const zoom = animate ? smooth((state.current.light - 0.18) / 0.82) : 0;
+      const relief = smooth((zoom - 0.28) / 0.72);
+      const R = Math.min(w * 0.46, h * 0.44) * (1 + zoom * 1.6);
       const cx = Math.round(w / 2 / STEP) * STEP;
       const cy = Math.round((h * 0.5) / STEP) * STEP;
 
       // Giro de entrada y vaivén lento
       const spin = animate ? 1 - easeOut((t - 0.1) / 2.6) : 0;
-      const lon0 = VIEW.lon - spin * 150 + (animate ? Math.sin(t * 0.18) * 7 * smooth((t - 2.4) / 2) : 0);
-      const lat0 = VIEW.lat;
+      const initialLon = VIEW.lon - spin * 150 + (animate ? Math.sin(t * 0.18) * 7 * smooth((t - 2.4) / 2) : 0);
+      const lon0 = initialLon + (SALTA.lon - initialLon) * zoom;
+      const lat0 = VIEW.lat + (SALTA.lat - VIEW.lat) * zoom;
       const s0 = Math.sin(lat0 * RAD);
       const c0 = Math.cos(lat0 * RAD);
 
@@ -176,7 +179,7 @@ export function HeroFigure({
             else if (dc <= 3) b *= 1 - 0.55 * shown;
           }
           if (b < 0.03) continue;
-          ctx.globalAlpha = clamp(b, 0, 0.95);
+          ctx.globalAlpha = clamp(b, 0, 0.95) * (1 - relief * 0.94);
           ctx.fillRect(i * STEP, j * STEP, CELL, CELL);
         }
       }
@@ -185,6 +188,27 @@ export function HeroFigure({
       if (shown > 0) {
         const mx = mi * STEP + CELL / 2; // centro del punto
         const my = mj * STEP + CELL / 2;
+        // Curvas de nivel ilustrativas alrededor del marcador de Salta.
+        if (relief > 0) {
+          ctx.save();
+          ctx.translate(mx, my);
+          ctx.scale(R / 600, R / 600);
+          for (let k = 1; k <= 24; k++) {
+            ctx.beginPath();
+            for (let j = 0; j < 144; j++) {
+              const a = j * Math.PI / 72;
+              const r = (22 + 17 * k) * (1 + 0.17 * Math.cos(3 * a + k * 0.09)
+                + 0.08 * Math.sin(5 * a - k * 0.14) + 0.035 * Math.cos(9 * a));
+              ctx.lineTo(r * Math.cos(a), r * Math.sin(a) * 0.79);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = k === 6 ? accent : light;
+            ctx.globalAlpha = relief * (1 - k / 25) * (k % 6 ? 0.46 : 1);
+            ctx.lineWidth = k % 6 ? 1 : 2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
         const D = 9; // lado del punto
         ctx.fillStyle = accent;
         ctx.strokeStyle = accent;

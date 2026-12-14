@@ -33,13 +33,13 @@ export function Experience() {
         </div>
         <figcaption className="shell label-mono flex justify-between gap-4 pt-2 text-stone">
           <span>Quebrada de las Conchas, Salta</span>
-          <span>Fig. 06</span>
+          <span>Fig. 05</span>
         </figcaption>
       </figure>
 
       <div className="shell grid-editorial gap-y-10 pb-28 pt-20 md:pt-28">
         <div data-flood-part className="col-span-12 lg:col-span-4">
-          <p className="label-mono mb-4 text-stone">04 — {t.eyebrow}</p>
+          <p className="label-mono mb-4 text-stone">03 — {t.eyebrow}</p>
           <Reveal as="h2" className="display text-[clamp(3rem,6vw,6rem)]" id="experiencia-titulo">
             <Lines lines={t.title} />
           </Reveal>

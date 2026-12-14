@@ -71,10 +71,10 @@ export const stack = {
 export const story = {
   /** 1. Presentación (primera pantalla, junto al nombre). */
   opening: {
-    body: "Para entender una organización, me gusta seguir una tarea de punta a punta. ¿Quién la empieza? ¿Qué necesita saber la próxima persona? Esa curiosidad por cómo funcionan las cosas también me acerca a la ciencia.",
+    body: "Antes de escribir código, sigo una tarea de punta a punta. ¿Quién la empieza? ¿Qué necesita la próxima persona?",
     /** Dos palabras tratadas dentro de la presentación: una como código (verde) y otra en cursiva (rojo). */
     code: "de punta a punta",
-    accent: "ciencia",
+    accent: "próxima persona",
   },
 
   /** Microdatos del hero. Son datos reales y chicos, repartidos sobre la retícula. */
@@ -91,7 +91,7 @@ export const story = {
   origin: {
     title: "Qué hago", // solo para lectores de pantalla: el texto reemplaza al título
     body: [
-      "Soy desarrollador de software independiente en Salta. Antes de escribir código, me interesa entender cómo trabaja la gente que va a usarlo.",
+      "Soy desarrollador de software en Salta. Creo aplicaciones web y conecto servicios para proyectos de finanzas, salud y streaming.",
     ],
     /** Dejalo vacío ("") para ocultar el aviso cuando no estés disponible. */
     available: "",
@@ -159,10 +159,10 @@ export type Client = {
   name: string;
   /** Rubro, en una palabra. */
   tag: string;
-  logo?: { src: string; width: number; height: number };
+  logo?: { src: string; width: number; height: number; background?: string };
 };
 
-/** Marcas que aparecen en la galería horizontal de la portada. */
+/** Marcas compartidas por la portada, el índice y los casos. */
 export const clients: { title: string; items: Client[] } = {
   title: "Con quién trabajé",
   items: [
@@ -174,12 +174,12 @@ export const clients: { title: string; items: Client[] } = {
     {
       name: "DrVirtual",
       tag: "Salud digital",
-      logo: { src: "/images/clients/drvirtual-logo.png", width: 572, height: 135 },
+      logo: { src: "/images/clients/drvirtual-logo.png", width: 572, height: 135, background: "#f5f0eb" },
     },
     {
       name: "LupaProp",
       tag: "Propiedades",
-      logo: { src: "/images/clients/lupa-logo.png", width: 1200, height: 406 },
+      logo: { src: "/images/clients/lupa-logo.png", width: 1200, height: 406, background: "#9684b7" },
     },
     {
       name: "Streann Media",
@@ -198,8 +198,8 @@ export const clients: { title: string; items: Client[] } = {
 export const nav = [
   { key: "home", href: "/" },
   { key: "projects", href: "/proyectos" },
-  { key: "stack", href: "/#stack" },
   { key: "experience", href: "/#experiencia" },
+  { key: "stack", href: "/#stack" },
   { key: "contact", href: "/#contacto" },
 ] as const;
 

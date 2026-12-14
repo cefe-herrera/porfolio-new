@@ -32,9 +32,9 @@ export const stackGroupsEn: Record<string, string> = { "Datos y despliegue": "Da
 
 export const storyEn: typeof story = {
   opening: {
-    body: "To understand an organization, I like to follow a task from end to end. Who starts it? What does the next person need to know? That curiosity about how things work also draws me to science.",
+    body: "Before writing code, I follow a task from end to end. Who starts it? What does the next person need?",
     code: "end to end",
-    accent: "science",
+    accent: "next person",
   },
   hero: {
     fromLabel: "From",
@@ -45,7 +45,7 @@ export const storyEn: typeof story = {
   origin: {
     title: "What I do",
     body: [
-      "I'm an independent software developer based in Salta. Before I write code, I want to understand how the people who will use it work.",
+      "I’m a software developer based in Salta. I build web applications and connect services, for finance, healthcare and streaming projects.",
     ],
     available: "",
     hello: "Say hello",
@@ -136,138 +136,35 @@ export const photoCreditsEn: Record<
 };
 
 export const categoriesEn: Record<Category, string> = {
-  Integraciones: "Integrations",
+  Finanzas: "Finance",
+  Propiedades: "Real estate",
+  Alojamiento: "Accommodation",
   "Salud digital": "Digital health",
-  "Datos y conciliación": "Data and reconciliation",
-  Infraestructura: "Infrastructure",
+  Streaming: "Streaming",
 };
 
-type ProjectText = Pick<
+type ProjectText = Pick<Project, "summary"> & Partial<Pick<
   Project,
   "title" | "role" | "scope" | "summary" | "problem" | "participation" | "decisions" | "tradeoffs" | "results"
-> & {
+>> & {
   caption: string;
 } & Partial<Pick<Project, "client" | "period" | "stack" | "metrics" | "cover" | "gallery" | "links">>;
 
 export const projectsEn: Record<string, ProjectText> = {
-  "gateway-cloudbeds": {
-    title: "Cloudbeds Gateway",
-    client: "Hotel operations · Cloudbeds",
-    role: "End-to-end design and development",
-    scope: ["Product", "Interface", "Integrations", "Backend", "Deployment"],
-    summary:
-      "Managing a booking meant opening Cloudbeds. I designed an integration so other systems could check availability, get quotes and book a stay.",
-    caption: "Availability → booking",
-    // BORRADOR: traduce un texto por revisar
-    problem:
-      "A booking can go through before its confirmation arrives. The challenge was to distinguish a pending request from a failed one before deciding whether to try again.",
-    participation: [
-      "Product: I defined what the gateway had to expose and how it would be operated day to day.",
-      "Backend: the service and its REST contract (availability, quotes, bookings and cancellation), with role-based permissions and API keys scoped by operation and by property.",
-      "Interface: the admin panel, with monitoring, operation log, properties, bookings, API keys, users and auditing.",
-      "I deployed the service and its administration panel.",
-    ],
-    decisions: [
-      {
-        title: "A single process for the API and the panel",
-        body: "Fastify serves the REST contract and the admin panel. The panel is HTML, CSS and JavaScript with no build step, with a strict content security policy and no third-party resources.",
-      },
-      {
-        title: "Writes protected by switches",
-        body: "Creating or cancelling a booking depends on a global switch and one per property. Actions with consequences ask for confirmation and state which property they act on.",
-      },
-      {
-        title: "An uncertain result is also a state",
-        body: "A write that doesn't confirm its result is logged and treated as a case of its own, instead of being blindly retried and duplicating a booking.",
-      },
-      {
-        title: "Actual state over assumed state",
-        body: "The panel distinguishes the gateway's availability from the Cloudbeds session and never shows data the backend didn't report.",
-      },
-    ],
-    tradeoffs: [
-      {
-        choice: "Serialized operations, one at a time",
-        cost: "Lowers maximum throughput, in exchange for predictable behavior against a slow, concurrency-sensitive system.",
-      },
-      {
-        choice: "A panel without a framework",
-        cost: "Fewer reusable components, in exchange for zero frontend dependencies and a strict CSP that is simple to audit.",
-      },
-    ],
-    results: [
-      "A REST API to check availability, get quotes, and create and cancel bookings.",
-      "A panel that shows at a glance whether the gateway is healthy and which operation needs attention.",
-      "Write switches, global and per property, and an audit trail of what each user does.",
-    ],
-  },
-  "telemedicina-salud-com": {
-    title: "Telemedicine and electronic prescribing",
+  lupaprop: { caption: "Real estate", summary: "A project for the real estate sector." },
+  "fma-coliving": { caption: "Accommodation", summary: "A project focused on accommodation and shared living spaces." },
+  drvirtual: { caption: "Digital health", summary: "A project focused on digital health and remote care." },
+  "streann-media": {
+    caption: "Streaming",
+    summary: "I built features for Streann Studio and integrations for distributing content to Meta, Twitch and YouTube.",
     role: "Full-stack developer",
-    scope: [],
-    summary:
-      "A remote consultation can end with a prescription. At salud.com I worked on connecting those two parts of patient care.",
-    stack: ["TypeScript", "REST", "Electronic prescriptions"],
-    caption: "Consultation → prescription",
-    // BORRADOR: traduce un texto por revisar
-    problem:
-      "Practitioners needed to issue a prescription linked to the consultation and the patient’s details.",
+    period: "Oct 2021 — Jan 2023",
+    scope: ["Streaming", "Integrations", "Monetization"],
     participation: [
-      "I developed consultation flows for practitioners and patients.",
-      "I integrated the electronic prescription process with the consultation.",
-      "I did maintenance and resolved production incidents.",
+      "I designed and built features for Streann Studio.",
+      "I integrated the Meta, Twitch and YouTube APIs for content distribution.",
+      "I designed and built a content monetization platform.",
     ],
-    decisions: [
-      {
-        title: "The prescription starts in the consultation",
-        body: "The prescription stays linked to the consultation it came from, so the whole path can be audited end to end.",
-      },
-      {
-        title: "Explicit consultation states",
-        body: "The consultation is modeled as a sequence of states (scheduled, in progress, finished, with prescription) so the interface and the notifications follow a single criterion.",
-      },
-    ],
-    tradeoffs: [
-      {
-        choice: "Strict validation before issuing",
-        cost: "Adds steps for the practitioner, in exchange for complete and consistent prescriptions.",
-      },
-    ],
-    results: [],
-  },
-  "naic-vision2": {
-    title: "NAIC Vision2",
-    role: "Full-stack developer",
-    scope: ["Backend", "Integration tests"],
-    summary:
-      "During the annual close in NAIC Vision2, changing a rule could affect which records matched. I worked on those rules and their integration tests.",
-    stack: ["Integration tests", "SQL"],
-    caption: "Annual close · 12 periods",
-    // BORRADOR: traduce un texto por revisar
-    problem:
-      "When a rule changed, we needed to distinguish records that should still match from those where a different outcome was expected.",
-    participation: [
-      "I developed and fixed rules in the annual reconciliation process.",
-      "I designed integration tests with representative data.",
-      "I documented the edge cases and the expected result for each one.",
-    ],
-    decisions: [
-      {
-        title: "Integration tests against known scenarios",
-        body: "Each scenario pins down inputs and expected results, so a change in the rules shows precisely which cases it affects.",
-      },
-      {
-        title: "Isolated, named rules",
-        body: "The reconciliation rules are split into named units so they can be tested, reviewed and explained separately.",
-      },
-    ],
-    tradeoffs: [
-      {
-        choice: "Slower tests, but close to production",
-        cost: "The suite takes longer than unit tests, in exchange for catching errors that only appear with real data.",
-      },
-    ],
-    results: [],
   },
   "poncho-capital": {
     title: "Poncho Capital",

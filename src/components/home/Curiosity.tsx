@@ -19,7 +19,7 @@ function Marked({ text, mark }: { text: string; mark: string }) {
   return (
     <>
       {text.slice(0, i)}
-      <span className="text-copper-deep">{mark}</span>
+      <span className="editorial-mark text-copper-deep">{mark}</span>
       {text.slice(i + mark.length)}
     </>
   );
@@ -197,7 +197,7 @@ export function Curiosity() {
       <div ref={pin} className="cur-pin shell pb-28 pt-10 md:pb-40 md:pt-16">
         <div data-flood-part className="cur-head flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-graphite pt-3">
           <h2 id="curiosidad-titulo" className="label-mono">
-            01 — {title}
+            02 — {title}
           </h2>
           <p className="label-mono text-stone">
             {body.map((item, i) => (
