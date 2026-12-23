@@ -26,11 +26,11 @@ export function ProjectsPage() {
       <header className="shell grid-editorial gap-y-8 pb-14 pt-[calc(var(--header-h)+3rem)] md:pb-20">
         <div className="col-span-12 border-t border-graphite pt-3 lg:col-span-7">
           <p className="label-mono mb-6 text-stone">{t.index} · {pad(projects.length)} {t.cases}</p>
-          <h1 className="display text-[clamp(3.25rem,10.5vw,10rem)]">
+          <h1 data-route-intro className="display text-[clamp(3.25rem,10.5vw,10rem)]">
             <Lines lines={[t.title]} />
           </h1>
         </div>
-        <nav aria-label={t.categories} className="col-span-12 self-end lg:col-span-4 lg:col-start-9">
+        <nav data-route-intro aria-label={t.categories} className="col-span-12 self-end lg:col-span-4 lg:col-start-9">
           <ul className="border-t border-graphite">
             {groups.map((g) => (
               <li key={g.id} className="border-b border-graphite/25">

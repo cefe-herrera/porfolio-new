@@ -2,6 +2,7 @@
 
 import { ProjectRow } from "@/components/ProjectRow";
 import { TransitionLink } from "@/components/motion/RouteTransition";
+import { RiseLetters } from "@/components/scroll/RiseLetters";
 import { useContent } from "@/lib/lang";
 import { pad } from "@/lib/format";
 
@@ -17,7 +18,7 @@ export function ProjectsGallery() {
           </TransitionLink>
         </div>
         <h2 id="proyectos-titulo" className="display my-10 text-[clamp(3.25rem,11vw,11rem)]">
-          {ui.projectsPage.title} <sup className="label-mono align-top text-copper">({pad(projects.length)})</sup>
+          <RiseLetters text={ui.projectsPage.title} /> <sup className="label-mono align-top text-copper">({pad(projects.length)})</sup>
         </h2>
         <ul>
           {projects.map((project, i) => (

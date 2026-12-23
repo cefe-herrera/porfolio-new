@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import { useRef } from "react";
 import { Lines } from "@/components/Lines";
 import { Reveal } from "@/components/motion/Reveal";
 import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
 import { ProgressRail } from "@/components/scroll/ProgressRail";
+import { Strata } from "@/components/scroll/Strata";
 import { useContent } from "@/lib/lang";
 
 /**
@@ -23,13 +23,7 @@ export function Experience() {
       {/* Banda fotográfica: estratos de la Quebrada de las Conchas */}
       <figure data-flood-part className="relative">
         <div className="relative aspect-[16/7] w-full overflow-hidden sm:aspect-[16/5]">
-          <Image
-            src="/images/quebrada-estratos.webp"
-            alt={t.photoAlt}
-            fill
-            sizes="100vw"
-            className="object-cover mix-blend-multiply"
-          />
+          <Strata src="/images/quebrada-estratos.webp" alt={t.photoAlt} />
         </div>
         <figcaption className="shell label-mono flex justify-between gap-4 pt-2 text-stone">
           <span>Quebrada de las Conchas, Salta</span>

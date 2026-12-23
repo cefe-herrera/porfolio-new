@@ -4,6 +4,7 @@ import { useRef } from "react";
 import Image from "next/image";
 import { Lines } from "@/components/Lines";
 import { FloodLayer, useFloodCut } from "@/components/scroll/FloodCut";
+import { PixelReveal } from "@/components/scroll/PixelReveal";
 import { useContent } from "@/lib/lang";
 
 /**
@@ -30,6 +31,7 @@ export function Contact() {
           className="object-cover opacity-45"
         />
         <div className="salta-screen absolute inset-0 bg-gradient-to-b from-graphite via-graphite/55 to-graphite" />
+        <PixelReveal start="top 55%" end="clamp(top 5%)" columns={30} front={0.22} />
       </div>
 
       <div className="shell grid-editorial gap-y-12 pb-20 pt-28 md:pt-40">

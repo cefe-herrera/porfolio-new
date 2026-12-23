@@ -42,6 +42,10 @@ Las originales están en `assets-src/`. `node scripts/process-images.mjs` regene
 
 Las láminas del relato (Cajal, Doré, ENIAC; dominio público) se regeneran con `node scripts/process-story-images.mjs`. Cada frase de `story.curiosity.body` tiene su `plate` (imagen) y su `glyph` (animación). El stack se edita en `stack` (`src/content/site.ts`).
 
+`public/images/globo-inicial.webp` es el primer cuadro del globo de la portada: se ve mientras carga el JavaScript. Si cambia el dibujo o la pose inicial en `HeroFigure.tsx`, hay que volver a exportarlo desde el canvas (640 × 640).
+
+`src/app/opengraph-image.png` (1200 × 630) es la vista previa al compartir el enlace; su descripción está en `opengraph-image.alt.txt`.
+
 ## Secciones de la home
 
 El orden y el tipo de scroll de cada sección están en `src/components/home/sections.ts`; `src/components/pages/HomePage.tsx` solo recorre esa lista. Los comportamientos reutilizables viven en `src/components/scroll/`.
@@ -49,13 +53,11 @@ El orden y el tipo de scroll de cada sección están en `src/components/home/sec
 | Sección | Archivo | Scroll | Módulo |
 | --- | --- | --- | --- |
 | Presentación / De dónde vengo | `Hero.tsx` | Fijado con cambio de estado | propio |
+| Proyectos | `ProjectsGallery.tsx` | Título letra por letra + portadas que se arman en píxeles | `scroll/RiseLetters` + `scroll/PixelReveal` |
 | Lo que me da curiosidad | `Curiosity.tsx` | Fijado: cada tema reemplaza al anterior | propio |
-| Entrada a proyectos | `ContourSweep.tsx` | Barrido por capas | propio |
-| Proyectos | `ProjectsGallery.tsx` | Fijado con desplazamiento horizontal | propio |
 | Stack | `Stack.tsx` | Columna pegajosa + lista que se enciende | CSS sticky + `scroll/TextFill` |
-| Con quién trabajé | `Clients.tsx` | Telón en cadena, una sola vez | `scroll/Curtain` |
-| Experiencia | `Experience.tsx` | Riel de progreso | `scroll/ProgressRail` |
-| Contacto | `Contact.tsx` | Deriva del título | `scroll/Drift` |
+| Experiencia | `Experience.tsx` | Foto en estratos que encajan + riel de progreso | `scroll/Strata` + `scroll/ProgressRail` |
+| Contacto | `Contact.tsx` | La foto de Salta se arma en píxeles | `scroll/PixelReveal` |
 
 ## Tipografía
 
@@ -65,6 +67,7 @@ Una sola familia: Rajdhani (`src/app/layout.tsx`), pesos 400 (títulos), 500 (te
 
 - Las animaciones pequeñas en bucle (`.motif`, en `src/components/Glyph.tsx`) solo corren mientras están en pantalla y quedan quietas con movimiento reducido.
 
-- Piezas animadas (componentes cliente): `src/components/home/Hero.tsx`, `ContourSweep.tsx`, `ProjectsGallery.tsx`, `src/components/motion/*`.
-- Con `prefers-reduced-motion: reduce`: sin pins, sin Lenis, galería vertical y navegación inmediata.
+- Piezas animadas (componentes cliente): `src/components/home/Hero.tsx`, `src/components/motion/*`, `src/components/scroll/*`.
+- Al abrir un proyecto desde su fila, la portada viaja hasta su lugar en el caso (`cover` en `<TransitionLink>`, `data-case-cover` en el destino). Los demás enlaces usan las franjas. Los bloques con `data-route-intro` entran en cadena al llegar.
+- Con `prefers-reduced-motion: reduce`: sin pins, sin Lenis, imágenes enteras desde el principio y navegación inmediata.
 - La transición entre rutas intercepta `onNavigate` de `<Link>`: los enlaces siguen siendo `<a href>` reales (pestaña nueva, historial y URL directa funcionan). Atrás y Adelante no muestran la transición.

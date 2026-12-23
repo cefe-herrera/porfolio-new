@@ -40,7 +40,8 @@ const isLand = (lat: number, lon: number) => {
  * Figura del hero: el mundo en píxeles, con Salta marcada en verde.
  * - La tierra sale de Natural Earth (content/world.ts); el océano es una trama tenue
  *   con meridianos y paralelos, y el borde del globo se insinúa apenas.
- * - Al cargar, el globo se enciende desde el centro y gira hasta dejar a Salta a la vista;
+ * - Hasta que carga el JavaScript se ve una imagen fija (.hero-globe en globals.css) en la pose
+ *   inicial. Desde ahí el globo gira hasta dejar a Salta a la vista;
  *   después se mece despacio. La luz cambia de lado con el scroll (state.light).
  * Canvas 2D. Solo se redibuja mientras está en pantalla; con movimiento reducido
  * se dibuja una vez, ya asentado.
@@ -95,7 +96,8 @@ export function HeroFigure({
 
       // Globo centrado en la figura, alineado a la grilla de píxeles
       const zoom = animate ? smooth((state.current.light - 0.18) / 0.82) : 0;
-      const relief = smooth((zoom - 0.28) / 0.72);
+      // Las curvas de nivel entran recién en el tramo final: antes se ve el mundo acercándose
+      const relief = smooth((zoom - 0.6) / 0.4);
       const R = Math.min(w * 0.46, h * 0.44) * (1 + zoom * 1.6);
       const cx = Math.round(w / 2 / STEP) * STEP;
       const cy = Math.round((h * 0.5) / STEP) * STEP;
@@ -115,7 +117,6 @@ export function HeroFigure({
       const lz = 0.65;
       const ln = Math.hypot(lx, ly, lz);
 
-      const grow = animate ? easeOut((t - 0.05) / 1.6) * 1.15 : 2; // encendido desde el centro
       const scan = animate ? ((t * 0.07) % 1.3) - 0.15 : -1; // barrido lento de arriba hacia abajo
       ctx.fillStyle = light;
 
@@ -146,7 +147,6 @@ export function HeroFigure({
             b = 0.14 + 0.2 * hash(j, i) * (animate ? 0.6 + 0.4 * Math.sin(t * 1.3 + i * 0.7 + j) : 1);
           } else {
             const rho = Math.sqrt(rho2);
-            if (rho > grow) continue;
             const z = Math.sqrt(1 - rho2);
             const lat = Math.asin(clamp(z * s0 + py * c0, -1, 1)) / RAD;
             const lon = lon0 + Math.atan2(px, z * c0 - py * s0) / RAD;
@@ -167,7 +167,6 @@ export function HeroFigure({
               b *= 0.6 + 0.4 * limb;
             }
             if (rho > 0.965) b = Math.max(b, 0.16); // contorno
-            if (rho > grow - 0.08) b += 0.35; // frente de encendido
           }
 
           if (scan >= 0 && Math.abs(sy / h - scan) < 0.02) b *= 1.5;
@@ -246,6 +245,7 @@ export function HeroFigure({
         }
       }
       ctx.globalAlpha = 1;
+      if (cv.parentElement) cv.parentElement.style.backgroundImage = "none"; // ya hay dibujo: se retira la imagen fija
     };
 
     const loop = (now: number) => {
@@ -275,12 +275,15 @@ export function HeroFigure({
   }, [state]);
 
   return (
-    <canvas
-      ref={canvas}
-      role="img"
-      aria-label={label}
-      data-coordinates={coordinates} // se lee al dibujar: cambiar de idioma no reinicia la figura
-      className={`font-mono ${className ?? ""}`}
-    />
+    // El contenedor lleva la imagen fija: sin JavaScript, el navegador no le da tamaño al canvas
+    <div className={`hero-globe ${className ?? ""}`}>
+      <canvas
+        ref={canvas}
+        role="img"
+        aria-label={label}
+        data-coordinates={coordinates} // se lee al dibujar: cambiar de idioma no reinicia la figura
+        className="block h-full w-full font-mono"
+      />
+    </div>
   );
 }

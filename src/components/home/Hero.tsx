@@ -8,9 +8,9 @@ import { useContent } from "@/lib/lang";
 import { gsap, MQ, registerGsap, ScrollTrigger, useIsoLayoutEffect } from "@/lib/motion";
 
 /** El hero se fija solo si hay lugar para leer los dos momentos con calma. */
-const PIN_MQ = `${MQ.motion} and (min-width: 768px) and (min-height: 640px)`;
+const PIN_MQ = `${MQ.motion} and (min-width: 768px) and (min-height: 600px)`;
 /** Con movimiento pero sin lugar para fijar (móvil): revelados breves en flujo. */
-const FLOW_MQ = `${MQ.motion} and (max-width: 767.98px), ${MQ.motion} and (max-height: 639.98px)`;
+const FLOW_MQ = `${MQ.motion} and (max-width: 767.98px), ${MQ.motion} and (max-height: 599.98px)`;
 
 /** Presentación con dos palabras tratadas: una como código (verde) y otra en cursiva (rojo). */
 function Tokens({ text, code, accent }: { text: string; code: string; accent: string }) {

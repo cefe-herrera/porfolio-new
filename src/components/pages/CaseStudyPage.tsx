@@ -147,7 +147,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
     <article className="bg-graphite text-ivory">
       <header className="grain relative">
         <div className="shell grid-editorial gap-y-10 pb-12 pt-[calc(var(--header-h)+2.5rem)]">
-          <div className="col-span-12 flex flex-wrap items-baseline justify-between gap-4 border-t border-ivory/20 pt-3">
+          <div data-route-intro className="col-span-12 flex flex-wrap items-baseline justify-between gap-4 border-t border-ivory/20 pt-3">
             <TransitionLink href="/proyectos" className="label-mono link-rule text-ash hover:text-ivory">
               ← {ui.projects.index}
             </TransitionLink>
@@ -155,13 +155,13 @@ export function CaseStudyPage({ slug }: { slug: string }) {
               {t.case} {pad(i + 1)} / {pad(projects.length)} · {p.category}
             </p>
           </div>
-          <h1 className="display col-span-12 text-[max(min(14.5vw,3.5rem),min(11vw,11rem))] lg:col-span-10">
+          <h1 data-route-intro className="display col-span-12 text-[max(min(14.5vw,3.5rem),min(11vw,11rem))] lg:col-span-10">
             <Lines lines={titleLines(p.title)} />
           </h1>
-          <p className="col-span-12 max-w-[46ch] text-xl leading-snug text-ivory/85 md:text-2xl lg:col-span-6">
+          <p data-route-intro className="col-span-12 max-w-[46ch] text-xl leading-snug text-ivory/85 md:text-2xl lg:col-span-6">
             {p.summary}
           </p>
-          <dl className="label-mono col-span-12 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 self-end border-t border-ivory/20 pt-3 lg:col-span-5 lg:col-start-8">
+          <dl data-route-intro className="label-mono col-span-12 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 self-end border-t border-ivory/20 pt-3 lg:col-span-5 lg:col-start-8">
             <dt className="text-ash">{ui.projects.client}</dt>
             <dd>{p.client}</dd>
             {p.role && <><dt className="text-ash">{ui.projects.role}</dt><dd>{p.role}</dd></>}
@@ -180,7 +180,7 @@ export function CaseStudyPage({ slug }: { slug: string }) {
             {p.stack.length > 0 && <><dt className="text-ash">Stack</dt><dd>{p.stack.join(" · ")}</dd></>}
           </dl>
         </div>
-        <div className="shell pb-6">
+        <div data-case-cover className="shell pb-6">
           <ProjectArt project={p} t={ui.art} tone="dark" priority className="aspect-[4/3] w-full md:aspect-[2/1]" sizes="100vw" />
         </div>
       </header>

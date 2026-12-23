@@ -436,6 +436,10 @@ html[data-lang-pending] body {
   max-height: 26rem;
   margin: 0.75rem calc(var(--gutter) * -1) 0;
 }
+/* El globo en su pose inicial, visible antes de que cargue el JavaScript (HeroFigure.tsx) */
+.hero-globe {
+  background: url("/images/globo-inicial.webp") center / auto 100% no-repeat;
+}
 .hero-origin {
   padding-block: 2.5rem 5rem;
 }

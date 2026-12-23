@@ -5,21 +5,27 @@
  * Uso: <ScrambleText text="..." /> y luego scramble(contenedor) para dispararlo.
  */
 
+import { Fragment } from "react";
+
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const pick = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
 
 export function ScrambleText({ text }: { text: string }) {
   return (
     <>
-      {Array.from(text).map((ch, i) =>
-        ch === " " ? (
-          " "
-        ) : (
-          <span key={i} className="scr">
-            {ch}
+      {text.split(" ").map((word, w) => (
+        <Fragment key={w}>
+          {w > 0 ? " " : null}
+          {/* Cada palabra es un bloque: la línea nunca corta entre dos letras */}
+          <span className="inline-block whitespace-nowrap">
+            {Array.from(word).map((ch, i) => (
+              <span key={i} className="scr">
+                {ch}
+              </span>
+            ))}
           </span>
-        )
-      )}
+        </Fragment>
+      ))}
     </>
   );
 }
