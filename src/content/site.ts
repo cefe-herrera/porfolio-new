@@ -66,7 +66,7 @@ export const stack = {
 
 /**
  * Relato de la home, en el orden en que se lee:
- * la persona → lo que le da curiosidad → lo que construye → cierre.
+ * presentación → lo que construye → lo que le da curiosidad → cierre.
  */
 export const story = {
   /** 1. Presentación (primera pantalla, junto al nombre). */

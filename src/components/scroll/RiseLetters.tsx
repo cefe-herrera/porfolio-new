@@ -19,9 +19,10 @@ export function RiseLetters({ text }: { text: string }) {
     mm.add(MQ.motion, () => {
       gsap.fromTo(
         el.querySelectorAll(".scr"),
-        { yPercent: 125 },
+        { yPercent: 125, y: 0 },
         {
           yPercent: 0,
+          y: 0, // explícito: al remontar, GSAP leería el transform previo como px
           ease: "power2.out",
           stagger: 0.12,
           scrollTrigger: { trigger: el, start: "top 98%", end: "top 58%", scrub: 0.4 },

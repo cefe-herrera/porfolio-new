@@ -23,8 +23,9 @@ export function Strata({ src, alt }: { src: string; alt: string }) {
     mm.add(MQ.motion, () => {
       gsap.fromTo(
         el.children,
-        { xPercent: (i: number) => (i % 2 ? 1 : -1) * (10 + ((i * 7) % 5) * 5) },
+        { x: 0, xPercent: (i: number) => (i % 2 ? 1 : -1) * (10 + ((i * 7) % 5) * 5) },
         {
+          x: 0,
           xPercent: 0,
           ease: "power2.out",
           stagger: { each: 0.06, from: "end" }, // se asientan desde la capa de abajo

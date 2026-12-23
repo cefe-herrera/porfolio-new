@@ -70,7 +70,7 @@ export function Contact() {
         )}
 
         <p className="label-mono col-span-12 text-ash">
-          Fig. 07 — {ui.contact.photo} · {site.coordinates}
+          Fig. 06 — {ui.contact.photo} · {site.coordinates}
         </p>
       </div>
     </section>

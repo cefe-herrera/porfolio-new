@@ -54,9 +54,9 @@ El orden y el tipo de scroll de cada sección están en `src/components/home/sec
 | --- | --- | --- | --- |
 | Presentación / De dónde vengo | `Hero.tsx` | Fijado con cambio de estado | propio |
 | Proyectos | `ProjectsGallery.tsx` | Título letra por letra + portadas que se arman en píxeles | `scroll/RiseLetters` + `scroll/PixelReveal` |
-| Lo que me da curiosidad | `Curiosity.tsx` | Fijado: cada tema reemplaza al anterior | propio |
-| Stack | `Stack.tsx` | Columna pegajosa + lista que se enciende | CSS sticky + `scroll/TextFill` |
 | Experiencia | `Experience.tsx` | Foto en estratos que encajan + riel de progreso | `scroll/Strata` + `scroll/ProgressRail` |
+| Stack | `Stack.tsx` | Columna pegajosa + lista que se enciende | CSS sticky + `scroll/TextFill` |
+| Lo que me da curiosidad | `Curiosity.tsx` | Fijado: cada tema reemplaza al anterior | propio |
 | Contacto | `Contact.tsx` | La foto de Salta se arma en píxeles | `scroll/PixelReveal` |
 
 ## Tipografía

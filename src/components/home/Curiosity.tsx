@@ -96,7 +96,7 @@ function Plate({ item, n }: { item: CuriosityItem; n: number }) {
 }
 
 /**
- * Lo que me da curiosidad: una pausa entre la persona y los proyectos.
+ * Lo que me da curiosidad: la persona detrás del trabajo, justo antes del contacto.
  * Tres frases, cada una con su lámina.
  * Scroll (escritorio): la sección queda fija y cada tema reemplaza al anterior en el
  * mismo lugar: la lámina se cierra y se abre como un telón y la frase se funde.
@@ -197,7 +197,7 @@ export function Curiosity() {
       <div ref={pin} className="cur-pin shell pb-28 pt-10 md:pb-40 md:pt-16">
         <div data-flood-part className="cur-head flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-graphite pt-3">
           <h2 id="curiosidad-titulo" className="label-mono">
-            02 — {title}
+            04 — {title}
           </h2>
           <p className="label-mono text-stone">
             {body.map((item, i) => (
@@ -222,7 +222,7 @@ export function Curiosity() {
                   data-plate
                   className={`cur-plate col-span-12 sm:col-span-8 lg:col-span-4 ${flip ? "lg:col-start-8 lg:row-start-1" : "lg:col-start-2"}`}
                 >
-                  <Plate item={item} n={i + 2} />
+                  <Plate item={item} n={i + 3} />
                 </div>
                 <div
                   data-text
