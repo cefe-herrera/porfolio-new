@@ -25,7 +25,7 @@ export function Stack() {
       <FloodLayer />
       <div className="shell grid-editorial gap-y-14 py-24 md:py-36">
         <div data-flood-part className="col-span-12 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:col-span-5 lg:self-start">
-          <p className="label-mono mb-4 text-ash">03 — Stack</p>
+          <p className="label-mono mb-4 text-ash">04 — Stack</p>
           <h2 id="stack-titulo" className="display text-[clamp(3rem,6vw,6rem)]">
             <Lines lines={stack.title} />
           </h2>

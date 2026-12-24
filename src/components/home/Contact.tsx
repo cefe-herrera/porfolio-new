@@ -12,6 +12,7 @@ import { useContent } from "@/lib/lang";
  */
 export function Contact() {
   const { ui, contact, site, story } = useContent();
+  const email = contact.find((c) => c.label === "Email");
   const root = useRef<HTMLElement>(null);
   useFloodCut(root);
   return (
@@ -36,11 +37,19 @@ export function Contact() {
 
       <div className="shell grid-editorial gap-y-12 pb-20 pt-28 md:pt-40">
         <div data-flood-part className="col-span-12 lg:col-span-7">
-          <p className="label-mono mb-4 text-ash">05 — {ui.contact.eyebrow}</p>
+          <p className="label-mono mb-4 text-ash">06 — {ui.contact.eyebrow}</p>
           <h2 className="display text-[clamp(3rem,8vw,8rem)]" id="contacto-titulo">
             <Lines lines={story.closing.title} accentLast />
           </h2>
           <p className="mt-8 max-w-[44ch] text-lg text-ivory/80">{story.closing.note}</p>
+          {email && (
+            <a href={`${email.href}?subject=${encodeURIComponent(story.closing.subject)}`} className="btn btn-primary mt-8">
+              {story.closing.cta}
+              <span className="btn-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          )}
         </div>
 
         {contact.length > 0 && (

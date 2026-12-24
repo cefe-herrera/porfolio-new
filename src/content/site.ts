@@ -66,7 +66,7 @@ export const stack = {
 
 /**
  * Relato de la home, en el orden en que se lee:
- * presentación → lo que construye → lo que le da curiosidad → cierre.
+ * presentación → lo que construye → cómo trabaja → lo que le da curiosidad → cierre.
  */
 export const story = {
   /** 1. Presentación (primera pantalla, junto al nombre). */
@@ -96,6 +96,32 @@ export const story = {
     /** Dejalo vacío ("") para ocultar el aviso cuando no estés disponible. */
     available: "",
     hello: "Saludame",
+  },
+
+  /** Cómo trabajo: del caos al orden (components/home/Process.tsx). */
+  // BORRADOR: las frases de `board` son ejemplos; cambiarlas por situaciones reales, sin nombrar clientes.
+  // Confirmar también que los pasos describen el trabajo real. Sin plazos ni precios prometidos.
+  process: {
+    eyebrow: "Cómo trabajo",
+    title: ["Traeme", "el caos."],
+    promise: "Lo ordeno con software.",
+    note: "Planillas duplicadas, mensajes sueltos, pasos que solo conoce una persona. Se puede desenredar.",
+    steps: [
+      { title: "Lo sigo", body: "Busco la punta: quién empieza la tarea, por dónde pasa y en qué punto se traba." },
+      { title: "Lo construyo", body: "Convierto cada paso en software, con avances que podés probar en el camino." },
+      { title: "Lo dejo andando", body: "Publicado y en uso, con todo en un solo lugar para la próxima persona." },
+    ],
+    /** Solo para lectores de pantalla. */
+    beforeLabel: "Antes",
+    afterLabel: "Ahora",
+    /** Una frase del caos y en qué se convierte. Funciona con cinco filas. */
+    board: [
+      { before: "¿Quién tiene la última versión?", after: "Una sola versión", status: "Al día" },
+      { before: "planilla_final_v3.xlsx", after: "Datos en un lugar", status: "Guardado" },
+      { before: "Te lo paso por WhatsApp", after: "Pedido registrado", status: "Recibido" },
+      { before: "Eso lo sabe una persona", after: "Un paso a la vista", status: "Compartido" },
+      { before: "Lo cargo a mano", after: "Carga automática", status: "Listo" },
+    ],
   },
 
   /** 3. Lo que me da curiosidad. `mark` es la palabra que se destaca. */
@@ -151,7 +177,10 @@ export const story = {
   /** 5. Cierre. */
   closing: {
     title: ["¿Tenés algo", "en mente?", "Hablemos."],
-    note: "Me gusta conocer gente y conversar sobre proyectos, incluso cuando todavía son una idea.",
+    note: "Contame qué tarea se hace a mano, qué sistema quedó chico o qué idea te da vueltas. Con eso alcanza para empezar a conversar.",
+    /** Botón principal: abre un correo con este asunto. */
+    cta: "Contame tu proyecto",
+    subject: "Tengo algo en mente",
   },
 };
 
@@ -198,6 +227,7 @@ export const clients: { title: string; items: Client[] } = {
 export const nav = [
   { key: "home", href: "/" },
   { key: "projects", href: "/proyectos" },
+  { key: "process", href: "/#como-trabajo" },
   { key: "experience", href: "/#experiencia" },
   { key: "stack", href: "/#stack" },
   { key: "contact", href: "/#contacto" },

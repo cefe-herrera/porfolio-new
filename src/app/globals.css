@@ -677,6 +677,60 @@ html[data-lang-pending] body {
   justify-self: center;
 }
 
+/* ───────────────────────── Cómo trabajo ─────────────────────────
+   Los pasos existen dos veces y se muestra una sola: al costado cuando la sección
+   está fijada (se reemplazan entre sí) y debajo de la escena en el resto de los casos. */
+.process-steps-side {
+  display: none;
+}
+/* El lienzo llega hasta los bordes de la pantalla: el hilo se sale de la columna al desenredarse */
+.process-thread {
+  top: 0;
+  left: calc(var(--gutter) * -1);
+  width: calc(100% + var(--gutter) * 2);
+  height: 100%;
+}
+.process[data-enhanced] .process-thread {
+  left: 0;
+  width: 100%;
+}
+.process[data-enhanced] .process-steps-below {
+  display: none;
+}
+.process[data-enhanced] .process-pin,
+.process[data-enhanced] .process-grid {
+  height: 100svh;
+}
+.process[data-enhanced] .process-grid {
+  align-items: center;
+  padding-block: calc(var(--header-h) + 0.5rem) 1.5rem;
+}
+.process[data-enhanced] .process-stage {
+  position: static; /* el hilo se dibuja en toda la pantalla */
+  height: 100%;
+}
+.process[data-enhanced] .process-board {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.process[data-enhanced] .process-board > li {
+  flex: 1;
+  min-height: 0;
+}
+.process[data-enhanced] .process-beats {
+  position: relative;
+  min-height: 11rem;
+}
+.process[data-enhanced] .process-steps-side {
+  display: block;
+}
+.process[data-enhanced] [data-beat] {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+}
+
 /* Atlas de proyectos */
 .hero-cta {
   background: var(--p-accent);

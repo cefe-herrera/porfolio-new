@@ -91,9 +91,31 @@ export const storyEn: typeof story = {
     title: ["Lately", "I've been", "building", "these things."],
     note: "Each case covers what I wanted to solve, which part I did and what ended up working.",
   },
+  process: {
+    eyebrow: "How I work",
+    title: ["Bring me", "the chaos."],
+    promise: "I sort it out with software.",
+    note: "Duplicate spreadsheets, scattered messages, steps only one person knows. It can be untangled.",
+    steps: [
+      { title: "I follow it", body: "I look for the loose end: who starts the task, where it goes and where it gets stuck." },
+      { title: "I build it", body: "I turn each step into software, with progress you can try along the way." },
+      { title: "I get it running", body: "Live and in use, with everything in one place for the next person." },
+    ],
+    beforeLabel: "Before",
+    afterLabel: "Now",
+    board: [
+      { before: "Who has the latest version?", after: "One single version", status: "Up to date" },
+      { before: "spreadsheet_final_v3.xlsx", after: "Data in one place", status: "Saved" },
+      { before: "I'll send it on WhatsApp", after: "Order on record", status: "Received" },
+      { before: "Only one person knows that", after: "A step in plain sight", status: "Shared" },
+      { before: "I type it in by hand", after: "Automatic entry", status: "Done" },
+    ],
+  },
   closing: {
     title: ["Something", "in mind?", "Let's talk."],
-    note: "I enjoy meeting people and talking about projects, even when they're still just an idea.",
+    note: "Tell me which task is still done by hand, which system you've outgrown or which idea keeps coming back. That's enough to start talking.",
+    cta: "Tell me about your project",
+    subject: "I have something in mind",
   },
 };
 
