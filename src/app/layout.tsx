@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Rajdhani } from "next/font/google";
 import "./globals.css";
 import { LangSync } from "@/components/LangSync";
+import { Cursor } from "@/components/motion/Cursor";
 import { RouteTransitionProvider } from "@/components/motion/RouteTransition";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </div>
         </RouteTransitionProvider>
         <SmoothScroll />
+        <Cursor />
         <LangSync />
       </body>
     </html>
